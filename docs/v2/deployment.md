@@ -44,3 +44,14 @@ CI 对照 MySQL 8.4 启动容器，迁移并跑后端测试、构建前端。工
 5. 需要回退时停止新写入，用已验证的备份恢复 V1 并核对数据。反向迁移会移除 V2 表，恢复脚本不将其当作备份替代。
 
 测试使用 `./scripts/test-v2.sh -v`。自备连接通过 `SERVICEPILOT_TEST_DATABASE_URL` 提供，库名须以 `_test` 结尾。测试会构造合成记录。
+
+### 浏览器隔离验收
+
+运行 `python3 tests/model_protocol_fixture.py --port 8135 --scenario renewal`，设置测试服务 `PILOT_LOCAL_MODEL_BASE_URLS=http://127.0.0.1:8135/v1` 以及本机加密主密钥，并授权合成主管邮箱。启动使用独立 MySQL 测试库的 V2 服务，导入 demo。使用以下命令操作合成客户、工单、续费与部分退款。
+
+```bash
+uv run --no-project --with playwright==1.65.3 python tests/browser_v2.py \
+  --base http://127.0.0.1:8134/
+```
+
+重新试跑已激活的同一个本机模型时可加 `--reuse-model`，避免重复探测触发工作区保护。脚本实际写入测试库，请使用专用连接。
