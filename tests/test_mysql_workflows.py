@@ -356,3 +356,57 @@ def test_compatible_model_classifier_and_invalid_output_fallback(reviewer, custo
     assert result["runs"][0]["steps"][0]["output"] == {"intent": "billing"}
     assert result["runs"][1]["steps"][0]["status"] == "failed"
     assert result["approvals"] == []
+
+
+def test_concurrent_ticket_numbers_are_unique(reviewer, customer):
+    barrier = Barrier(3)
+
+    def worker(_):
+        with TestClient(app) as client:
+            login(client)
+            barrier.wait(timeout=12)
+            return new_ticket(client, customer[0])
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        ids = list(pool.map(worker, range(3)))
+    assert len(set(ids)) == 3
+    codes = {details(reviewer, ticket_id)["code"] for ticket_id in ids}
+    assert len(codes) == 3
+
+
+def test_concurrent_run_retry_replays_single_tool_trace(reviewer, customer):
+    ticket_id = new_ticket(reviewer, customer[0])
+    key = uuid4().hex
+    barrier = Barrier(3)
+
+    def worker(_):
+        with TestClient(app) as client:
+            login(client)
+            barrier.wait(timeout=12)
+            return events(execute(client, ticket_id, key=key))[-1][1]["run_id"]
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        run_ids = list(pool.map(worker, range(3)))
+
+    assert len(set(run_ids)) == 1
+    result = details(reviewer, ticket_id)
+    assert len(result["runs"]) == 1
+    assert len(result["approvals"]) == 1
+    assert len(result["messages"]) == 3
+
+
+def test_read_tool_failure_is_a_durable_handoff(reviewer, customer, monkeypatch):
+    from servicepilot import agent
+
+    def unavailable(*_):
+        raise RuntimeError("Injected knowledge lookup failure")
+
+    monkeypatch.setattr(agent, "search_knowledge", unavailable)
+    ticket_id = new_ticket(reviewer, customer[0])
+    stream = events(execute(reviewer, ticket_id))
+    assert stream[-1][1]["status"] == "failed"
+    result = details(reviewer, ticket_id)
+    assert result["status"] == "needs_human"
+    assert result["approvals"] == []
+    assert result["runs"][0]["steps"][0]["status"] == "failed"
+    assert result["subscription"]["auto_renew"] is True

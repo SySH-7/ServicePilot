@@ -1,0 +1,12 @@
+WARN `--no-project` was provided, but no project was found
+PASS create → persisted SSE → approve → reload → reopen; SP-1007, 8
+PASS network failure → retry and agent approval restrictions
+PASS Chrome desktop and mobile, no desktop page errors; screenshots in .local/e2e-v3
+
+2026-12-08 19:19 UTC+8 · 同源终版复跑
+WARN `--no-project` was provided, but no project was found
+PASS inspector close/open, reduced_motion=False, transition=0.17s
+PASS inspector close/open, reduced_motion=True, transition=0.01s
+PASS create → persisted SSE → approve → reload → reopen; SP-1008, 9
+PASS network failure → retry and agent approval restrictions
+PASS Chrome desktop and mobile, no desktop page errors; screenshots in .local/e2e-final

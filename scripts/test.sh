@@ -10,6 +10,7 @@ if [[ -z "${SERVICEPILOT_TEST_DATABASE_URL:-}" ]]; then
 else
   export DATABASE_URL="$SERVICEPILOT_TEST_DATABASE_URL"
 fi
+unset PILOT_MODEL_BASE_URL PILOT_MODEL_NAME PILOT_MODEL_API_KEY PILOT_SECURE_COOKIE PILOT_FRONTEND_DIR
 cd "$project/backend"
 uv run python -c 'import os; from sqlalchemy.engine import make_url; u = make_url(os.environ["DATABASE_URL"]); assert u.get_backend_name() == "mysql" and (u.database or "").endswith("_test"), "Specify an isolated MySQL database ending in _test"'
 uv run alembic upgrade head

@@ -31,9 +31,9 @@
 | 课程需求与范围 | [SPEC](SPEC.md) · [协作约定](AGENTS.md) |
 | 架构、ER 与业务流程 | [架构与数据模型](docs/architecture.md) |
 | HTTP 与 SSE | [接口文档](docs/api.md) |
-| 测试与证据 | [验收报告](docs/verification.md) · [过程记录](docs/process/engineering.md) |
-| 开源与产品取舍 | [源码调研与复用边界](docs/research.md) |
-| 课程答辩 | [讲稿与演示提纲](docs/defense.md) |
+| 测试与证据 | [验收报告](docs/verification.md) · [过程记录](docs/process/engineering.md) · [工具与配置](docs/process/tooling.md) |
+| 开源与产品取舍 | [源码调研与复用边界](docs/research.md) · [第三方说明](THIRD_PARTY_NOTICES.md) |
+| 课程答辩 | [答辩演示文稿](docs/defense/ServicePilot-答辩.pptx) · [讲稿与演示提纲](docs/defense.md) |
 | 求职与学习 | [简历、学习路线和技术面试](docs/career.md) |
 
 默认模式离线运行。所有客户、文档、订单与订阅均是合成样本。演示实例绑定本机地址。

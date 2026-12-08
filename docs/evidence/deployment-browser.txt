@@ -1,0 +1,4 @@
+WARN `--no-project` was provided, but no project was found
+PASS inspector close/open, reduced_motion=False, transition=0.17s
+PASS inspector close/open, reduced_motion=True, transition=0.01s
+PASS Chrome desktop and mobile, no desktop page errors; screenshots in .local/deployment-check

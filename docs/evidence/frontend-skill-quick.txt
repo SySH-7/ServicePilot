@@ -1,0 +1,79 @@
+gate: checking http://127.0.0.1:5173/ (software); this takes a few minutes on a CPU Chrome
+gate (quick look at 1440 and 390): 25 FAIL
+  FAIL hero-fill        div#root > main.sign-in > section.auth-main "登录工作台"  [1440]
+       the next section shows on the first screen: it starts at 219px on a 900px screen (the hero ends at 900px)
+       fix: let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load
+  FAIL spill            main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(3)  [1440]
+       runs 69px past the left edge of the panel it sits on (main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(2))
+       fix: keep the box inside the panel it starts on: shrink it, or grow the panel to hold it
+  FAIL spill            main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(4)  [1440]
+       runs 69px past the bottom edge of the panel it sits on (main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(3))
+       fix: keep the box inside the panel it starts on: shrink it, or grow the panel to hold it
+  FAIL spill            main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(5)  [1440]
+       runs 138px past the bottom edge of the panel it sits on (main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(3))
+       fix: keep the box inside the panel it starts on: shrink it, or grow the panel to hold it
+  FAIL spill            main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(6)  [1440]
+       runs 138px past the bottom edge of the panel it sits on (main.sign-in > aside.sign-art > div.art-orbits > i:nth-of-type(4))
+       fix: keep the box inside the panel it starts on: shrink it, or grow the panel to hold it
+  FAIL no-visual        div#root > main.sign-in > aside.sign-art "ServicePilot SUPPORT OPERATIONS 每次处理， 都有"  [1440]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL no-visual        div#root > main.sign-in > section.auth-main "登录工作台"  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL cta              div#root > main.sign-in > aside.sign-art  [1440]
+       the hero has no button (the nav's does not count)
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  FAIL copy-headline    main.sign-in > section.auth-main > div.auth-inner > h1 "登录工作台"  [1440]
+       "登录工作台" does not name what is sold (ai, from flags)
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  FAIL copy-fact        main.sign-in > section.auth-main > div.auth-inner > h1 "登录工作台"  [1440]
+       the first screen holds no number, price, date, place, platform or genre
+       fix: put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim
+  FAIL tilt             div#root > main.sign-in > aside.sign-art > div.art-orbits  [1440]
+       rotated -37.0°
+       fix: set it straight
+  FAIL empty-area       div#root > main.sign-in > aside.sign-art "ServicePilot SUPPORT OPERATIONS 每次处理， 都有"  [1440]
+       64% of the section is empty: 368px of empty rows between its content, 19% beside content that covers under half the container, in its 806px of rows (WARN over 35%, FAIL over 50%)
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  FAIL focus-ring       .queue-search input:focus-visible, .composer textarea:focus-visible  [1440]
+       ".queue-search input:focus-visible, .composer textarea:focus-visible" in the page removes the focus outline and sets nothing in its place
+       fix: keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it
+  FAIL moment-none      (the page)  [1440]
+       a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)
+       fix: deal one (moments.mjs pick --page software) and mount it in its own section
+  FAIL hero-screen      div#root > main.sign-in > section.auth-main "ServicePilot登录工作台进入 ServicePilot 用户服务工作台"  [1440]
+       900px of the next section shows on the first screen (from 0px on a 900px screen): nothing below the hero shows at load (SR-1)
+       fix: end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)
+  FAIL one-section      main.sign-in > section.auth-main > div.auth-inner > h1 "登录工作台"  [1440]
+       the screen at scroll 0px (stride 0) shows 900px of section 2 and the heading of section 2 whole and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN)
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      div#root > main.sign-in > aside.sign-art "ServicePilot SUPPORT OPERATIONS每次处理，都有依据"  [1440]
+       a <aside> sits directly in <main>: every part of <main> is a <section> (SR-4)
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL one-heading      main.sign-in > section.auth-main > div.auth-inner > h1 "登录工作台"  [1440]
+       headings of two sections show whole on one screen at 1 of 1 scroll positions (100%; at scroll 0px), here with "每次处理，都有依据。": at most 3% on a desktop (SR-5)
+       fix: make the sections one screen tall so their headings sit a screen apart and two never share one
+  FAIL container-edges  div#root "ServicePilot SUPPORT OPERATIONS每次处理，都有依据"  [1440]
+       a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div#root > main.sign-in > aside.sign-art "ServicePilot SUPPORT OPERATIONS每次处理，都有依据"  [1440]
+       the section needs exactly one in-flow child .wrap (it has 2 in-flow children, 0 .wrap) (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div#root > main.sign-in > aside.sign-art > div.art-orbits  [1440]
+       a child of section 1 beside its .wrap is no valid background layer: not img, picture, video or canvas; does not span the screen from 0 to 1440px; runs outside the section box (and 1 more like it: "ServicePilot登录工作台进入 Ser
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  main.sign-in > section.auth-main > div.auth-inner > h1 "登录工作台"  [1440]
+       4 text blocks start on a left line at x 900, 900px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (also "进入 ServicePilot 用户服务工作台。", "邮箱", "密码") (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  main.sign-in > aside.sign-art > span.brand > span "ServicePilot"  [1440]
+       1 text block starts on a left line at x 106, 106px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (and 1 more like it: x 63) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL copy-actions     div.auth-inner > div.demo-signin > div.demo-actions > button.button:nth-of-type(2) "以客服进入"  [390]
+       3 actions in the hero ("登录", "以审批员进入", "以客服进入"); at most 2
+       fix: few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close
+  FAIL container        page  [1440]
+       no .wrap
+       fix: put the content in one .wrap
+  12 WARN (not blocking), first: assets (the page); copy-headline main.sign-in > section.auth-main > div.a; copy-actions (the page); section-gaps div#root > main.sign-in > aside.sign-art; empty-area div#root > main.sign-in > section.auth-m
+GATE: QUICK 25 (not a round; run without --quick to finish)

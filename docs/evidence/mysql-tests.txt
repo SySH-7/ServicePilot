@@ -1,0 +1,34 @@
+ServicePilot MySQL is already accepting connections.
+INFO  [alembic.runtime.migration] Context impl MySQLImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+Synthetic workspaces already exist.
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- <project>/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <project>
+plugins: anyio-4.16.0
+collecting ... collected 15 items
+
+../tests/test_mysql_workflows.py::test_health_is_backed_by_mysql PASSED  [  6%]
+../tests/test_mysql_workflows.py::test_login_revoke_and_expiry PASSED    [ 13%]
+../tests/test_mysql_workflows.py::test_tenant_boundary_includes_customer_selection_and_writes PASSED [ 20%]
+../tests/test_mysql_workflows.py::test_sse_and_durable_idempotent_run PASSED [ 26%]
+../tests/test_mysql_workflows.py::test_approval_scope_role_and_transition PASSED [ 33%]
+../tests/test_mysql_workflows.py::test_rejection_has_no_business_write PASSED [ 40%]
+../tests/test_mysql_workflows.py::test_concurrent_retry_updates_subscription_once PASSED [ 46%]
+../tests/test_mysql_workflows.py::test_competing_tickets_prevent_stale_business_write PASSED [ 53%]
+../tests/test_mysql_workflows.py::test_approval_failure_rolls_back_existing_database_changes PASSED [ 60%]
+../tests/test_mysql_workflows.py::test_input_errors_and_unknown_question_do_not_create_approval PASSED [ 66%]
+../tests/test_mysql_workflows.py::test_informational_question_cannot_propose_pause PASSED [ 73%]
+../tests/test_mysql_workflows.py::test_compatible_model_classifier_and_invalid_output_fallback PASSED [ 80%]
+../tests/test_mysql_workflows.py::test_concurrent_ticket_numbers_are_unique PASSED [ 86%]
+../tests/test_mysql_workflows.py::test_concurrent_run_retry_replays_single_tool_trace PASSED [ 93%]
+../tests/test_mysql_workflows.py::test_read_tool_failure_is_a_durable_handoff PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  <project>/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 15 passed, 1 warning in 2.24s =========================
