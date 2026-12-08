@@ -48,6 +48,7 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [compact, setCompact] = useState(() => matchMedia("(max-width: 760px)").matches);
   const [mobileView, setMobileView] = useState<"queue" | "thread" | "context">("queue");
   const [source, setSource] = useState<{ id: number } | null>(null);
   const [creating, setCreating] = useState(false);
@@ -139,6 +140,13 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
     return () => clearTimeout(id);
   }, [notice]);
 
+  useEffect(() => {
+    const query = matchMedia("(max-width: 760px)");
+    const changed = (event: MediaQueryListEvent) => setCompact(event.matches);
+    query.addEventListener("change", changed);
+    return () => query.removeEventListener("change", changed);
+  }, []);
+
   function select(id: number) {
     if (activeTicket.current !== id) {
       detailRequest.current?.abort();
@@ -158,7 +166,7 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
   }
 
   function showInspector() {
-    setInspectorOpen(window.innerWidth <= 760 ? true : !inspectorOpen);
+    setInspectorOpen(compact || !inspectorOpen);
     setMobileView("context");
   }
 
@@ -269,13 +277,13 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
         </header>
         {area === "inbox" ? (
           <>
-            <div className="workbench-header">
-              <div><div className="workbench-kicker"><Inbox size={15} /><span>服务运营</span></div><h2 id="workbench-heading">工单收件箱</h2></div>
+            <div className="workbench-header" data-mobile-view={mobileView}>
+              <div><div className="workbench-kicker"><Inbox size={15} /><span>服务运营</span></div><h2 id="workbench-heading" tabIndex={-1}>工单收件箱</h2></div>
               <button type="button" className="button primary create-top" onClick={() => setCreating(true)}><Plus size={17} />新建工单</button>
             </div>
             <div className={`workbench${inspectorOpen ? "" : " inspector-collapsed"}`} data-mobile-view={mobileView}>
               <Queue tickets={tickets} visible={visible} filter={filter} query={query} selected={ticketId} busy={listBusy} error={listError} onRetry={loadTickets} onFilter={setFilter} onQuery={setQuery} onSelect={select} onCreate={() => setCreating(true)} />
-              <Conversation detail={current} busy={detailBusy || listBusy || Boolean(ticketId && !detailError)} error={detailError} refreshing={moving} live={live?.ticketId === ticketId ? live : null} draft={ticketId ? drafts[ticketId] ?? "" : ""} runError={runError?.ticketId === ticketId ? runError?.text ?? "" : ""} running={Boolean(live)} inspectorOpen={inspectorOpen} onDraft={(value) => { if (ticketId) setDrafts({ ...drafts, [ticketId]: value }); }} onRun={(question) => void run(question)} onRetry={() => { if (ticketId) void loadDetail(ticketId); }} onQueue={() => setMobileView("queue")} onInspect={showInspector} onEvidence={onEvidence} onTransition={(status) => void transition(status)} />
+              <Conversation detail={current} busy={detailBusy || listBusy || Boolean(ticketId && !detailError)} error={detailError} refreshing={moving} live={live?.ticketId === ticketId ? live : null} draft={ticketId ? drafts[ticketId] ?? "" : ""} runError={runError?.ticketId === ticketId ? runError?.text ?? "" : ""} running={Boolean(live)} inspectorOpen={inspectorOpen} compact={compact} onDraft={(value) => { if (ticketId) setDrafts({ ...drafts, [ticketId]: value }); }} onRun={(question) => void run(question)} onRetry={() => { if (ticketId) void loadDetail(ticketId); }} onQueue={() => setMobileView("queue")} onInspect={showInspector} onEvidence={onEvidence} onTransition={(status) => void transition(status)} />
               {inspectorOpen && <Inspector detail={current} session={session} focus={source} onClose={() => { setInspectorOpen(false); setMobileView("thread"); }} onDecide={(approval, decision) => setReview({ approval, decision })} />}
             </div>
           </>

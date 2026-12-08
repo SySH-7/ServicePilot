@@ -33,7 +33,7 @@ function ToolTimeline({ steps, running = false }: { steps: Step[]; running?: boo
               <span className="tool-icon"><Icon size={14} /></span>
               <span className="tool-label">{step.label || tools[step.tool]?.label || step.tool}<span className="tool-name mono">{step.tool}</span></span>
               <span className={`tool-result${failed ? " tool-failed" : ""}`}>{failed ? <CircleAlert size={13} /> : <Check size={13} />}<span className="sr-only">{failed ? "失败" : "成功"}</span></span>
-              <span className="tool-duration mono">{Math.round(step.duration_ms)} ms</span>
+              <span className="tool-duration mono">{step.duration_ms === 0 ? "< 1 ms" : `${step.duration_ms} ms`}</span>
               <ChevronRight className="disclosure" size={14} />
             </summary>
             <div className="tool-data">
@@ -50,13 +50,18 @@ function ToolTimeline({ steps, running = false }: { steps: Step[]; running?: boo
 }
 
 function AgentOutput({ run, body, createdAt, onEvidence }: { run?: Run; body: string; createdAt: string; onEvidence: (id: number) => void }) {
+  const evidence = run?.evidence ?? [];
+  const answer = evidence.length ? body.split("\n\n参考依据\n")[0] : body;
   return (
-    <article className="message agent-message">
+    <article className="message agent-message settled">
       <div className="message-avatar agent-avatar"><Sparkles size={16} /></div>
       <div className="message-content">
         <div className="message-header"><strong>ServicePilot Agent</strong><span className="message-tag">{run?.mode === "model" ? "模型规划" : "规则规划"}</span><time dateTime={createdAt}>{time(createdAt)}</time></div>
         {run && <ToolTimeline steps={run.steps} />}
-        <div className="agent-answer"><p>{body}</p>
+        <div className="agent-answer"><p>{answer.split(/(\[\d+\])/u).map((part, index) => {
+          const source = evidence[Number(part.match(/^\[(\d+)\]$/u)?.[1]) - 1];
+          return source ? <button type="button" className="inline-reference" key={index} onClick={() => onEvidence(source.document_id)} aria-label={`查看引用 ${source.title}`}>{part}</button> : part;
+        })}</p>
           {!!run?.evidence.length && <div className="evidence-links" aria-label="此回复的证据">
             {run.evidence.map((evidence, index) => <button className="evidence-link" key={evidence.document_id} type="button" onClick={() => onEvidence(evidence.document_id)} title={evidence.title}><BookOpen size={13} /><span>{index + 1} · {evidence.title}</span><ArrowUpRight size={12} /></button>)}
           </div>}
@@ -76,6 +81,7 @@ type Props = {
   runError: string;
   running: boolean;
   inspectorOpen: boolean;
+  compact: boolean;
   onDraft: (value: string) => void;
   onRun: (question: string) => void;
   onRetry: () => void;
@@ -135,7 +141,7 @@ export function Conversation(props: Props) {
         <div className="thread-eyebrow">
           <button type="button" className="icon-button mobile-back" aria-label="返回工单队列" onClick={props.onQueue}><ArrowLeft size={19} /></button>
           <span className="mono">{detail.code}</span><span className="eyebrow-divider" /><PriorityMark priority={detail.priority} />
-          <button type="button" className="icon-button inspector-toggle" aria-label={props.inspectorOpen ? "收起工单详情" : "展开工单详情"} aria-expanded={props.inspectorOpen} onClick={props.onInspect}><PanelRight size={17} /></button>
+          <button type="button" className="icon-button inspector-toggle" aria-label={props.compact ? "查看工单详情" : props.inspectorOpen ? "收起工单详情" : "展开工单详情"} aria-expanded={props.inspectorOpen && !props.compact} onClick={props.onInspect}><PanelRight size={17} /></button>
         </div>
         <h1>{detail.title}</h1>
         <div className="thread-heading-actions">
