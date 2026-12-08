@@ -19,7 +19,7 @@ const statusText: Record<string, string> = {
   waiting_customer: "待客户", waiting_staff: "待人工", reply_sent: "已回复", confirmed: "客户已确认",
   archived: "已归档", succeeded: "已完成", running: "运行中", queued: "排队中", failed: "失败",
   cancelled: "已取消", timed_out: "超时", pending: "待审核", approved: "已批准", rejected: "已拒绝",
-  stale: "已失效", withdrawn: "已撤回", executed: "已执行", draft: "草稿", published: "已发布",
+  stale: "已失效", withdrawn: "已撤回", executed: "已执行", draft: "草稿", maker_review: "待客服核对", published: "已发布",
   high: "高优先", normal: "普通", low: "低优先", paid: "已支付", refunded: "已退款",
   partially_refunded: "部分退款", active: "有效", rules: "离线规则", model: "模型", manual: "人工接管",
 };
