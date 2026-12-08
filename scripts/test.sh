@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project=$(cd "$(dirname "$0")/.." && pwd)
+if [[ -z "${SERVICEPILOT_TEST_DATABASE_URL:-}" ]]; then
+  "$project/scripts/local-mysql.sh" start
+  "$project/scripts/local-mysql.sh" test-db
+  port=${SERVICEPILOT_DB_PORT:-3407}
+  export DATABASE_URL="mysql+pymysql://pilot_test:pilot_test@127.0.0.1:$port/servicepilot_test?charset=utf8mb4"
+else
+  export DATABASE_URL="$SERVICEPILOT_TEST_DATABASE_URL"
+fi
+cd "$project/backend"
+uv run python -c 'import os; from sqlalchemy.engine import make_url; u = make_url(os.environ["DATABASE_URL"]); assert u.get_backend_name() == "mysql" and (u.database or "").endswith("_test"), "Specify an isolated MySQL database ending in _test"'
+uv run alembic upgrade head
+uv run python -m servicepilot.seed
+uv run python -m pytest ../tests/test_mysql_workflows.py "$@"

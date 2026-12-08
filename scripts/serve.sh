@@ -8,6 +8,7 @@ if [[ -z "${DATABASE_URL:-}" ]]; then
   export DATABASE_URL="mysql+pymysql://pilot:pilot@127.0.0.1:$port/servicepilot?charset=utf8mb4"
 fi
 
+export PILOT_FRONTEND_DIR="$project/frontend/dist"
 cd "$project/backend"
-exec uv run uvicorn web:app --app-dir "$project/scripts" \
+exec uv run uvicorn servicepilot.main:app \
   --host 127.0.0.1 --port "${SERVICEPILOT_PORT:-8123}"

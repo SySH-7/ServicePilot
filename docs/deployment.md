@@ -49,3 +49,9 @@ pnpm dev
 ## 备份与迁移
 
 开发前备份自己的业务实例。演示库可以使用 MySQL 的 `mysqldump --single-transaction` 导出。保留数据库备份与对应 Git 提交。运行 `uv run alembic current` 核对迁移版本，升级后执行健康检查、登录与只读工单查询。
+
+## 可选模型分类
+
+默认离线运行。若你已有经授权的 OpenAI 兼容模型端点，设置 `PILOT_MODEL_BASE_URL`（如自己的模型进程提供的 `http://127.0.0.1:11434/v1`）、`PILOT_MODEL_NAME` 以及需要时的 `PILOT_MODEL_API_KEY`。仅发送工单当前提问，用于分类。模型输出必须属于允许的意图，错误时回退到规则。变更与审批继续使用业务逻辑。仓库测试使用本机响应夹具验证协议和回退。
+
+使用 HTTPS 时设置 `PILOT_SECURE_COOKIE=1`。演示账户仅用于合成数据演练。正式对外的部署还需要企业登录、账号开通、密钥管理和运行监控。
