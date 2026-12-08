@@ -20,6 +20,14 @@ DUMMY_SALT = bytes.fromhex("133a86128d0e9c5250c9a7afe04521cc")
 SERVER_SECURE_COOKIE = os.getenv("PILOT_SECURE_COOKIE", "").lower() in {"1", "true"}
 
 
+def configured_model_admin_emails() -> frozenset[str]:
+    return frozenset(
+        email.strip().casefold()
+        for email in os.getenv("PILOT_MODEL_ADMIN_EMAILS", "").split(",")
+        if email.strip()
+    )
+
+
 def password_digest(password: str, salt: bytes) -> bytes:
     return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=32768, r=8, p=1, maxmem=64 * 1024 * 1024, dklen=32)
 

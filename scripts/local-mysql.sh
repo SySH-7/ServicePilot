@@ -36,6 +36,16 @@ GRANT ALL PRIVILEGES ON servicepilot_test.* TO 'pilot_test'@'localhost';
 GRANT ALL PRIVILEGES ON servicepilot_test.* TO 'pilot_test'@'127.0.0.1';
 SQL
     ;;
+  v2-demo-db)
+    if ! ready; then
+      echo "Start the private MySQL instance first." >&2
+      exit 1
+    fi
+    "$mysql_bin/mysql" --defaults-file="$runtime/root.cnf" --protocol=SOCKET --socket="$socket" <<'SQL'
+CREATE DATABASE IF NOT EXISTS servicepilot_v2_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+GRANT ALL PRIVILEGES ON servicepilot_v2_demo.* TO 'pilot'@'localhost', 'pilot'@'127.0.0.1';
+SQL
+    ;;
   stop)
     if ready; then
       "$mysql_bin/mysqladmin" --defaults-file="$runtime/root.cnf" --protocol=SOCKET --socket="$socket" shutdown
@@ -86,7 +96,7 @@ SQL
     exit 1
     ;;
   *)
-    echo "Usage: $0 start|status|test-db|stop" >&2
+    echo "Usage: $0 start|status|test-db|v2-demo-db|stop" >&2
     exit 2
     ;;
 esac

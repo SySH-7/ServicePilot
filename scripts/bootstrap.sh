@@ -12,7 +12,7 @@ cd "$project/backend"
 uv sync --locked
 uv run alembic upgrade head
 if [[ "${1:-}" == "--demo" ]]; then
-  uv run python -m servicepilot.seed
+  uv run python -m servicepilot.seed_v2
 fi
 
 cd "$project/frontend"
