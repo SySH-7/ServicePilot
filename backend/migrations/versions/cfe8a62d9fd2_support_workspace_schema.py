@@ -1,7 +1,7 @@
 """support workspace schema
 
 Revision ID: cfe8a62d9fd2
-Revises: 
+Revises: base
 Create Date: 2026-12-08 19:02:33.033323
 
 """
