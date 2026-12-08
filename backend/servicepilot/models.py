@@ -83,6 +83,7 @@ class Order(Base):
     currency: Mapped[str] = mapped_column(String(3))
     status: Mapped[str] = mapped_column(String(24))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    version: Mapped[int] = mapped_column(default=1, server_default="1")
 
 
 class Document(Base):
@@ -104,6 +105,10 @@ class Ticket(Base):
         UniqueConstraint("workspace_id", "number", name="uq_ticket_workspace_number"),
         Index("ix_ticket_workspace_status_updated", "workspace_id", "status", "updated_at"),
         CheckConstraint("status IN ('open','pending_approval','needs_human','resolved')", name="ck_ticket_status"),
+        Index("ix_ticket_workspace_lifecycle_updated", "workspace_id", "lifecycle", "updated_at", "id"),
+        Index("ix_ticket_workspace_updated", "workspace_id", "updated_at", "id"),
+        CheckConstraint("lifecycle IN ('open','waiting_customer','waiting_staff','reply_sent','confirmed','archived')", name="ck_ticket_lifecycle"),
+        CheckConstraint("handling_mode IN ('agent','manual')", name="ck_ticket_handling_mode"),
         CheckConstraint("priority IN ('low','normal','high')", name="ck_ticket_priority"),
     )
 
@@ -114,6 +119,11 @@ class Ticket(Base):
     title: Mapped[str] = mapped_column(String(160))
     status: Mapped[str] = mapped_column(String(24), default="open")
     priority: Mapped[str] = mapped_column(String(16), default="normal")
+    lifecycle: Mapped[str] = mapped_column(String(24), default="open", server_default="open")
+    handling_mode: Mapped[str] = mapped_column(String(16), default="agent", server_default="agent")
+    conversation_version: Mapped[int] = mapped_column(default=1, server_default="1")
+    assignee_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id", name="fk_ticket_assignee"), index=True)
+    labels: Mapped[list[str] | None] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(TICKET_TIME, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(TICKET_TIME, default=utcnow, onupdate=utcnow)
 
@@ -142,6 +152,7 @@ class Message(Base):
     __tablename__ = "messages"
     __table_args__ = (
         Index("ix_messages_ticket_id", "ticket_id", "id"),
+        CheckConstraint("kind IN ('customer','reply','note','draft','notice')", name="ck_message_kind"),
         CheckConstraint("role IN ('customer','operator','assistant')", name="ck_message_role"),
     )
 
@@ -149,6 +160,8 @@ class Message(Base):
     ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"))
     run_id: Mapped[int | None] = mapped_column(ForeignKey("runs.id"))
     role: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[str] = mapped_column(String(16), server_default="note")
+    author_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id", name="fk_message_author"))
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
@@ -220,3 +233,92 @@ class AuditEvent(Base):
     event: Mapped[str] = mapped_column(String(60))
     details: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+class CustomerCredential(Base):
+    __tablename__ = "customer_credentials"
+
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), primary_key=True)
+    password_hash: Mapped[str] = mapped_column(String(128))
+
+
+class CustomerLoginSession(Base):
+    __tablename__ = "customer_login_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(index=True)
+
+
+class ReplyDraft(Base):
+    __tablename__ = "reply_drafts"
+    __table_args__ = (
+        CheckConstraint("kind IN ('reply','clarification','handoff')", name="ck_draft_kind"),
+        CheckConstraint("state IN ('pending','sent','superseded')", name="ck_draft_state"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"), index=True)
+    runtime_run_id: Mapped[int | None] = mapped_column(unique=True)
+    conversation_version: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(16))
+    state: Mapped[str] = mapped_column(String(16), default="pending")
+    body: Mapped[str] = mapped_column(Text)
+    evidence: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(TICKET_TIME, default=utcnow)
+
+
+class OperationProposal(Base):
+    __tablename__ = "operation_proposals"
+    __table_args__ = (
+        UniqueConstraint("ticket_id", "request_key", name="uq_operation_ticket_key"),
+        Index("ix_operation_ticket_status", "ticket_id", "status"),
+        CheckConstraint("status IN ('draft','pending','approved','rejected','withdrawn','stale')", name="ck_operation_status"),
+        CheckConstraint("risk IN ('medium','high')", name="ck_operation_risk"),
+        CheckConstraint("((subscription_id IS NULL) <> (order_id IS NULL))", name="ck_operation_one_target"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"))
+    requested_by: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    requested_decision: Mapped[str | None] = mapped_column(String(16))
+    decided_by: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    decision_reason: Mapped[str | None] = mapped_column(String(400))
+    runtime_run_id: Mapped[int | None] = mapped_column(index=True)
+    request_key: Mapped[str] = mapped_column(String(64))
+    subscription_id: Mapped[int | None] = mapped_column(ForeignKey("subscriptions.id"))
+    order_id: Mapped[int | None] = mapped_column(ForeignKey("orders.id"))
+    expected_version: Mapped[int]
+    conversation_version: Mapped[int]
+    operation: Mapped[str] = mapped_column(String(40))
+    risk: Mapped[str] = mapped_column(String(12))
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    reason: Mapped[str] = mapped_column(String(400))
+    parameters: Mapped[dict] = mapped_column(JSON)
+    before: Mapped[dict] = mapped_column(JSON)
+    after: Mapped[dict] = mapped_column(JSON)
+    evidence: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(TICKET_TIME, default=utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(TICKET_TIME)
+
+
+class OperationExecution(Base):
+    __tablename__ = "operation_executions"
+    __table_args__ = (CheckConstraint("status IN ('succeeded','failed')", name="ck_execution_status"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("operation_proposals.id"), unique=True)
+    status: Mapped[str] = mapped_column(String(16))
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(TICKET_TIME, default=utcnow)
+
+
+class Refund(Base):
+    __tablename__ = "refunds"
+    __table_args__ = (CheckConstraint("amount_cents > 0", name="ck_refund_amount"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    execution_id: Mapped[int] = mapped_column(ForeignKey("operation_executions.id"), unique=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
+    amount_cents: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(TICKET_TIME, default=utcnow)
