@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Shield, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, RefreshCw, Shield, ShieldCheck } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { type Approval, type Page, type Session, type TicketDetail, searchParams, useResource, write } from "./api";
 import { Alert, dateTime, Dialog, Empty, Json, Loading, money, PanelHead, Status, statusName } from "./ui";
@@ -9,10 +9,10 @@ const fields: Record<string, string> = { auto_renew: "自动续费", amount_cent
 export function operationName(approval: Approval) {
   return approval.title ?? actions[approval.operation ?? approval.action ?? ""] ?? "业务操作";
 }
-function formatted(key: string, value: unknown) {
+function formatted(key: string, value: unknown, currency: string) {
   if (typeof value === "boolean") return value ? "开启" : "关闭";
   if (typeof value === "string" && ["state", "status"].includes(key)) return statusName(value);
-  if (typeof value === "number" && key.endsWith("_cents")) return money(value);
+  if (typeof value === "number" && key.endsWith("_cents")) return money(value, currency);
   if (value == null) return "—";
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
@@ -25,10 +25,13 @@ export function ApprovalView({ approval, session, changed }: { approval: Approva
   const [busy, setBusy] = useState(false);
   const before = approval.before ?? {};
   const after = approval.after ?? {};
+  const currency = typeof before.currency === "string" ? before.currency : "CNY";
+  const target = approval.operation === "refund_order" ? String(before.code ?? `订单 #${before.id ?? "—"}`) : `${String(before.plan ?? "订阅")} #${String(before.id ?? "—")}`;
+  const ticketCode = approval.ticket?.code ?? approval.ticket_code ?? `工单 #${approval.ticket_id}`;
   const reviewOwner = approval.requested_by ?? approval.requester_id ?? approval.requested_by_id ?? approval.initiated_by_id;
   const mine = Number(reviewOwner) === session.id;
   const execution = approval.execution as { status?: string; result?: unknown; created_at?: string } | null;
-  const diffs = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+  const diffs = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key])).sort((first, second) => Number(first === "version") - Number(second === "version"));
   const review = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!action) return;
@@ -50,7 +53,7 @@ export function ApprovalView({ approval, session, changed }: { approval: Approva
     <p>{approval.reason}</p>
     {diffs.length > 0 && <div className="sp-diff" role="table" aria-label="业务变更对比">
       <div className="sp-diff-head" role="row"><span role="columnheader">字段</span><span role="columnheader">变更前</span><span /><span role="columnheader">变更后</span></div>
-      {diffs.map(key => <div key={key} role="row"><b role="cell">{fields[key] ?? key}</b><span role="cell">{formatted(key, before[key])}</span><ArrowRight size={12} /><strong role="cell">{formatted(key, after[key])}</strong></div>)}
+      {diffs.map(key => <div key={key} role="row"><b role="cell">{fields[key] ?? key}</b><span role="cell">{formatted(key, before[key], currency)}</span><ArrowRight size={12} /><strong role="cell">{formatted(key, after[key], currency)}</strong></div>)}
     </div>}
     {approval.decision_reason && <div className="sp-help">审批理由 · {approval.decision_reason}</div>}
     {approval.evidence?.map((item, index) => <details className="sp-disclosure" key={item.document_id ?? index}><summary>{item.title ?? "引用依据"}</summary><p>{item.excerpt ?? item.body}</p></details>)}
@@ -62,8 +65,9 @@ export function ApprovalView({ approval, session, changed }: { approval: Approva
       </> : <small>等待有权限的审核人</small>}
     </div>}
     {action && <Dialog title={label[action]} onClose={() => { if (!busy) { setAction(null); setError(null); } }}><form className="sp-form" onSubmit={review}>
-      <p><b>{operationName(approval)}</b> · {diffs.map(key => `${fields[key] ?? key} ${formatted(key, before[key])} → ${formatted(key, after[key])}`).join("、")}</p>
-      {action === "submit" && approval.operation === "refund_order" && <label>调整合成退款金额（元）<input name="refund_amount" type="number" min=".01" step=".01" max={Number(before.refundable_cents) / 100} defaultValue={(Number(after.refunded_cents) - Number(before.refunded_cents)) / 100} /></label>}
+      <p className="sp-kv">{ticketCode} · {target}</p>
+      <p><b>{operationName(approval)}</b> · {diffs.map(key => `${fields[key] ?? key} ${formatted(key, before[key], currency)} → ${formatted(key, after[key], currency)}`).join("、")}</p>
+      {action === "submit" && approval.operation === "refund_order" && <label>调整合成退款金额（{currency}）<input name="refund_amount" type="number" min=".01" step=".01" max={Number(before.refundable_cents) / 100} defaultValue={(Number(after.refunded_cents) - Number(before.refunded_cents)) / 100} /></label>}
       <label>理由<textarea name="reason" required autoFocus rows={3} minLength={2} maxLength={400} defaultValue={action === "submit" ? approval.reason : ""} /></label><Alert value={error} />
       <footer><button type="button" className="sp-button" disabled={busy} onClick={() => { setAction(null); setError(null); }}>取消</button><button className={`sp-button ${action === "approve" || action === "submit" ? "sp-primary" : "sp-danger"}`} disabled={busy}>{label[action]}</button></footer>
     </form></Dialog>}
@@ -73,6 +77,8 @@ export function ApprovalView({ approval, session, changed }: { approval: Approva
 export function Propose({ ticket, onClose, onDone }: { ticket: TicketDetail; onClose: () => void; onDone: () => void }) {
   const [operation, setOperation] = useState(ticket.subscription ? ticket.subscription.auto_renew ? "pause_renewal" : "resume_renewal" : "refund_order");
   const key = useRef<{ content: string; id: string } | undefined>(undefined);
+  const [orderId, setOrderId] = useState("");
+  const currency = ticket.orders.find(item => item.id === Number(orderId))?.currency;
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -97,8 +103,8 @@ export function Propose({ ticket, onClose, onDone }: { ticket: TicketDetail; onC
         <option value="pause_renewal">暂停自动续费</option><option value="resume_renewal">恢复自动续费</option><option value="refund_order">合成退款</option>
       </select></label>
       {operation === "refund_order" && <>
-        <label>订单<select name="order_id" required defaultValue=""><option value="" disabled>选择订单</option>{ticket.orders.map(item => <option key={item.id} value={item.id}>{item.code} · {money(item.amount_cents,item.currency)}</option>)}</select></label>
-        <label>退款金额（元）<input type="number" name="amount" min="0.01" step="0.01" required /></label>
+        <label>订单<select name="order_id" required value={orderId} onChange={event => setOrderId(event.target.value)}><option value="" disabled>选择订单</option>{ticket.orders.map(item => <option key={item.id} value={item.id}>{item.code} · {money(item.amount_cents,item.currency)}</option>)}</select></label>
+        <label>退款金额{!currency || currency === "CNY" ? "（元）" : `（${currency}）`}<input type="number" name="amount" min="0.01" step="0.01" required /></label>
       </>}
       <label>提案理由<textarea name="reason" rows={3} minLength={2} maxLength={400} required /></label>
       <Alert value={error} /><footer><button className="sp-button" type="button" disabled={busy} onClick={onClose}>取消</button><button className="sp-button sp-primary" disabled={busy}>提交审批</button></footer>
@@ -116,7 +122,7 @@ export function Approvals({ session }: { session: Session }) {
   const rows = resource.data?.items ?? [];
   const approval = detached && detached.id === id ? detached : rows.find(item => item.id === id) ?? rows[0];
   return <div className="sp-page">
-    <PanelHead title="独立审批" description="核对变更依据、风险和执行结果。" />
+    <PanelHead title="独立审批" description="核对变更依据、风险和执行结果。" action={<button className="sp-button" type="button" disabled={resource.busy} onClick={() => { setDetached(undefined); setId(undefined); resource.refresh(); }}><RefreshCw size={14} />刷新队列</button>} />
     <div className="sp-filters" aria-label="审批筛选">
       {[["pending","待审核"],["","全部历史"],["approved","已批准"],["rejected","已拒绝"],["withdrawn","已撤回"],["stale","已失效"]].map(([value, text]) => <button className="sp-button" data-active={status === value} aria-pressed={status === value} type="button" key={text} onClick={() => { setStatus(value); setPage(1); setId(undefined); setDetached(undefined); }}>{text}</button>)}
     </div>

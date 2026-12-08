@@ -1,5 +1,5 @@
-import { ArrowRight, Check, LogOut, Mail, Plus, Send } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { ArrowRight, Check, LogOut, Mail, Plus, RefreshCw, Send } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../api";
 import { type Message, type Page, useResource, write } from "./api";
 import { Alert, Avatar, Brand, dateTime, Empty, Loading, PanelHead, Status } from "./ui";
@@ -7,12 +7,11 @@ import { Alert, Avatar, Brand, dateTime, Empty, Loading, PanelHead, Status } fro
 type Identity = { id: number; name: string; email: string; workspace?: string; workspace_name?: string };
 type PortalTicket = {
   id: number; code: string; title: string; status: string; created_at: string; updated_at: string;
-  messages?: Message[]; outcomes?: { id: number; title?: string; status: string; message?: string }[];
-  results?: { id: number; title?: string; status: string; message?: string }[];
+  messages: Message[];
 };
 
 export function Portal() {
-  const identity = useResource<Identity>("/portal/me");
+  const identity = useResource<Identity | null>("/portal/me");
   const [registration, setRegistration] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -20,6 +19,17 @@ export function Portal() {
   const [creating, setCreating] = useState(false);
   const tickets = useResource<Page<PortalTicket> | PortalTicket[]>(identity.data ? "/portal/tickets" : null);
   const detail = useResource<PortalTicket>(selected && identity.data ? `/portal/tickets/${selected}` : null);
+  const signedIn = Boolean(identity.data);
+  const refresh = useCallback(() => {
+    tickets.refresh();
+    detail.refresh();
+  }, [tickets.refresh, detail.refresh]);
+  useEffect(() => {
+    if (!signedIn) return;
+    const onFocus = () => { if (document.visibilityState === "visible") refresh(); };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [signedIn, refresh]);
 
   async function authenticate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,6 +66,7 @@ export function Portal() {
       await write("/portal/logout");
       select(null);
       setCreating(false);
+      identity.setData(null);
       identity.refresh();
     } catch (problem) { setError(problem); }
   }
@@ -74,6 +85,10 @@ export function Portal() {
   }
 
   const records = Array.isArray(tickets.data) ? tickets.data : tickets.data?.items ?? [];
+  const firstTicket = records[0]?.id;
+  useEffect(() => {
+    if (!creating && !selected && firstTicket) select(firstTicket);
+  }, [creating, selected, firstTicket]);
   return <div className="sp-portal">
     <header className="sp-portal-bar"><Brand /><span>客户支持</span><a href="#tickets">员工工作台 <ArrowRight size={14} /></a>{identity.data && <button className="sp-icon-button" type="button" aria-label="退出客户门户" onClick={() => void logout()}><LogOut size={17} /></button>}</header>
     <main className="sp-portal-content" id="workspace-content">
@@ -96,18 +111,17 @@ export function Portal() {
         <section aria-label="工单历史" className="sp-portal-list">
           <h2>历史记录</h2>
           <Alert value={tickets.error} />
-          {tickets.busy && !records.length ? <Loading /> : !records.length ? <Empty text="还没有工单" caption="提交后可以在这里查看处理进度。" /> : records.map(item => <button key={item.id} className={selected === item.id ? "active" : ""} type="button" onClick={() => { select(item.id); setCreating(false); setError(null); }}><div><small>{item.code}</small><b>{item.title}</b></div><Status value={item.status} /></button>)}
+          {tickets.busy && !records.length ? <Loading /> : !records.length ? <Empty text="还没有工单" caption="提交后可以在这里查看处理进度。" /> : records.map(item => <button key={item.id} className={selected === item.id ? "active" : ""} type="button" onClick={() => { if (selected === item.id) refresh(); select(item.id); setCreating(false); setError(null); }}><div><small>{item.code}</small><b>{item.title}</b></div><Status value={item.status} /></button>)}
         </section>
         <section className="sp-portal-case">
           <Alert value={error} /><Alert value={detail.error} />
           {creating ? <form className="sp-form" onSubmit={create}><h2>新建工单</h2><label>主题<input name="title" maxLength={160} required autoFocus /></label><label>问题和期望的处理结果<textarea name="body" rows={6} maxLength={6000} required /></label><footer><button type="button" className="sp-button" onClick={() => setCreating(false)}>取消</button><button className="sp-button sp-primary" disabled={busy}><Send size={15} />提交给客服</button></footer></form> : detail.data ? <>
-            <header className="sp-portal-case-head"><div><small>{detail.data.code}</small><h2>{detail.data.title}</h2></div><Status value={detail.data.status} /></header>
+            <header className="sp-portal-case-head"><div><small>{detail.data.code}</small><h2>{detail.data.title}</h2></div><div className="sp-portal-case-actions"><Status value={detail.data.status} /><button type="button" className="sp-button" onClick={refresh} disabled={detail.busy || tickets.busy}><RefreshCw size={14} />{detail.busy ? "正在更新…" : "刷新回复"}</button></div></header>
             <div className="sp-messages">{detail.data.messages?.map(message => {
               const fromCustomer = message.role === "customer" || message.kind === "customer";
               const sender = message.author_name ?? message.author ?? (fromCustomer ? identity.data?.name ?? "客户" : message.kind === "notice" ? "ServicePilot" : "客服");
-              return <article key={message.id}><Avatar text={sender} /><div><header><b>{sender}</b><time>{dateTime(message.created_at)}</time></header><p>{message.body}</p></div></article>;
+              return <article key={message.id} data-notice={message.kind === "notice"}><Avatar text={sender} /><div><header><b>{sender}</b>{message.kind === "notice" && <span className="sp-message-kind">业务处理结果</span>}<time>{dateTime(message.created_at)}</time></header><p>{message.body}</p></div></article>;
             })}</div>
-            {(detail.data.results ?? detail.data.outcomes)?.map(item => <div className="sp-portal-result" key={item.id}><Check size={17} /><div><b>{item.title ?? "业务处理结果"}</b><p>{item.message}</p></div><Status value={item.status} /></div>)}
             <form className="sp-form" onSubmit={reply} key={detail.data.id}><label>追加回复<textarea name="body" rows={3} required maxLength={6000} placeholder="补充信息或说明当前问题…" /></label>
               <footer>{detail.data.status === "reply_sent" && <button className="sp-button" type="button" disabled={busy} onClick={() => void action(`/portal/tickets/${selected}/confirm`)}><Check size={14} />确认已解决</button>}<button className="sp-button sp-primary" disabled={busy}><Send size={14} />发送回复</button></footer>
             </form>

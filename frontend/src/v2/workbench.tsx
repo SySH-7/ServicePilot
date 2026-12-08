@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, Box, ChevronDown, Clock3, Filter, History, Inbox, MessageCircle, MessageSquare, Plus, Search, Send, ShieldCheck, Sparkles, Tag, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Customer } from "../api";
-import { type Draft, type Member, type Page, type Run, type Session, type Ticket, type TicketDetail, searchParams, terminalRuns, useResource, useRunEvents, write } from "./api";
+import { type Draft, type Evidence, type Member, type Page, type Run, type Session, type Ticket, type TicketDetail, searchParams, terminalRuns, useResource, useRunEvents, write } from "./api";
 import { ApprovalView, Propose } from "./review";
 import { BusinessTrack, RunDetails } from "./runs";
 import { Alert, Avatar, dateTime, Dialog, Empty, Json, Loading, money, Status } from "./ui";
@@ -43,7 +43,7 @@ export function Workbench({ session, selection }: { session: Session; selection?
   const members = useResource<Member[] | Page<Member>>("/v2/members");
   const source = useResource<Page<Ticket>>(`/v2/tickets?${searchParams({ ...filter, page, page_size: 20 })}`);
   const rows = source.data?.items ?? [];
-  const ticketId = selection ?? rows.find(item => (item as Ticket & { pending_approval?: boolean }).pending_approval)?.id ?? rows[0]?.id;
+  const ticketId = selection ?? rows.find(item => item.pending_approval)?.id ?? rows[0]?.id;
   const detail = useResource<TicketDetail>(ticketId ? `/v2/tickets/${ticketId}` : null);
   const allMembers = Array.isArray(members.data) ? members.data : members.data?.items ?? [];
   function updateFilter(field: keyof typeof filter, value: string) {
@@ -51,6 +51,15 @@ export function Workbench({ session, selection }: { session: Session; selection?
     setFilter(current => ({ ...current, [field]: value }));
   }
   function refetch() { detail.refresh(); source.refresh(); }
+  useEffect(() => {
+    const onFocus = () => {
+      if (document.visibilityState !== "visible") return;
+      detail.refresh();
+      source.refresh();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [detail.refresh, source.refresh]);
   useEffect(() => {
     const listen = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
@@ -78,7 +87,7 @@ export function Workbench({ session, selection }: { session: Session; selection?
       <div className="sp-scroll sp-list">
         <Alert value={source.error} />
         {Boolean(source.error) && <div className="sp-queue-retry"><button className="sp-button" onClick={source.refresh}>重试加载</button></div>}
-        {source.busy && !source.data ? <Loading /> : !source.error && !rows.length ? <Empty text="没有匹配的工单" caption="可更改搜索或筛选条件。" /> : rows.map(item => <a href={`#tickets/${item.id}`} data-active={item.id === ticketId} key={item.id} aria-current={item.id === ticketId ? "page" : undefined}><div><small>{item.code}</small><b>{item.title}</b><em>{item.customer.name}</em></div><Status value={item.status} /></a>)}
+        {source.busy && !source.data ? <Loading /> : !source.error && !rows.length ? <Empty text="没有匹配的工单" caption="可更改搜索或筛选条件。" /> : rows.map(item => <a href={`#tickets/${item.id}`} onClick={() => { if (item.id === ticketId) detail.refresh(); }} data-active={item.id === ticketId} key={item.id} aria-current={item.id === ticketId ? "page" : undefined}><div><small>{item.code}</small><b>{item.title}</b><em>{item.customer.name}</em></div><div className="sp-queue-states"><Status value={item.status} />{item.pending_approval && <span className="sp-review-signal"><ShieldCheck size={12} />待独立审批</span>}</div></a>)}
       </div>
       {source.data && source.data.total > source.data.page_size && <div className="sp-pager"><button className="sp-button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>上一页</button><span>第 {page} 页</span><button className="sp-button" disabled={page * source.data.page_size >= source.data.total} onClick={() => setPage(value => value + 1)}>下一页</button></div>}
     </section>
@@ -90,6 +99,18 @@ export function Workbench({ session, selection }: { session: Session; selection?
   </div>;
 }
 
+function evidenceKey(draftId: number, source: Evidence, index: number) {
+  return `${draftId}-${source.citation ?? source.document_id ?? index}`;
+}
+
+function DraftText({ draft, onEvidence }: { draft: Draft; onEvidence: (key: string) => void }) {
+  return <p>{draft.body.split(/(\[K\d+v\d+\])/g).map((part, index) => {
+    const citation = part.slice(1, -1);
+    const source = draft.evidence?.find(item => item.citation === citation);
+    return source ? <button key={index} type="button" className="sp-inline-citation" onClick={() => onEvidence(evidenceKey(draft.id, source, index))} aria-label={`查看引用 ${citation} ${source.title ?? ""}`}>{part}</button> : part;
+  })}</p>;
+}
+
 type TicketTab = "conversation" | "execution" | "evidence" | "audit";
 const ticketTabs = [
   ["conversation","客户会话",MessageSquare],["execution","运行记录",Clock3],
@@ -98,6 +119,7 @@ const ticketTabs = [
 
 function TicketWorkspace({ ticket, session, members, reload, setTicket }: { ticket: TicketDetail; session: Session; members: Member[]; reload: () => void; setTicket: (ticket: TicketDetail) => void }) {
   const [tab, setTab] = useState<TicketTab>("conversation");
+  const [citation, setCitation] = useState<string | null>(null);
   const [proposal, setProposal] = useState(false);
   const [details, setDetails] = useState(false);
   const [texts, setTexts] = useState({ reply: "", note: "" });
@@ -123,6 +145,13 @@ function TicketWorkspace({ ticket, session, members, reload, setTicket }: { tick
   const pending = ticket.approvals?.find(item => item.status === "pending");
   const history = ticket.approvals ?? [];
   const candidate = pending ?? history[0];
+  const sources = (ticket.drafts ?? []).filter(item => item.evidence?.length);
+  useEffect(() => {
+    if (!citation || tab !== "evidence") return;
+    const node = document.getElementById(`sp-evidence-${citation}`);
+    node?.scrollIntoView({ block: "nearest" });
+    node?.querySelector("summary")?.focus({ preventScroll: true });
+  }, [citation, tab]);
 
   async function mutate(path: string, data: unknown, method = "POST") {
     setBusy(true);
@@ -167,7 +196,7 @@ function TicketWorkspace({ ticket, session, members, reload, setTicket }: { tick
   return <div className="sp-task">
     <header className="sp-case-head">
       <div className="sp-case-eyebrow"><a href="#tickets" className="sp-mobile-back"><ArrowLeft size={15} />收件箱</a><span className="sp-kv">{ticket.code}</span><span className="sp-dot" /><span>{ticket.customer.name}</span>{ticket.mode === "manual" && <Status value="manual" />}</div>
-      <div className="sp-case-title"><h2>{ticket.title}</h2><Status value={ticket.status} /></div>
+      <div className="sp-case-title"><h2>{ticket.title}</h2><Status value={ticket.status} />{pending && <button className="sp-review-signal" type="button" onClick={() => setTab("evidence")}><ShieldCheck size={12} />待独立审批</button>}</div>
       <div className="sp-case-tools">
         <Status value={ticket.priority} />
         {ticket.labels?.map(label => <span className="sp-label-tag" key={label}><Tag size={11} />{label}</span>)}
@@ -194,12 +223,13 @@ function TicketWorkspace({ ticket, session, members, reload, setTicket }: { tick
         <div className="sp-messages">
           {!ticket.messages.length && <Empty text="暂无客户消息" />}
           {ticket.messages.map(message => {
-            const internal = message.kind === "note" || message.kind?.startsWith("legacy") || (message.role === "assistant");
-            const sender = message.author_name ?? message.author ?? members.find(member => member.id === message.author_id)?.name ?? (message.role === "customer" ? ticket.customer.name : internal ? "内部记录" : message.role === "system" ? "ServicePilot" : "客服");
-            return <article key={message.id} data-internal={internal}><Avatar text={sender} /><div><header><b>{sender}</b>{internal && <span className="sp-message-kind">内部</span>}<time>{dateTime(message.created_at)}</time></header><p>{message.body}</p></div></article>;
+            const historicDraft = message.role === "assistant" || message.kind === "draft";
+            const internal = message.kind === "note" || historicDraft;
+            const sender = message.author_name ?? message.author ?? members.find(member => member.id === message.author_id)?.name ?? (message.role === "customer" ? ticket.customer.name : historicDraft ? "旧版 Agent" : internal ? "内部记录" : message.role === "system" ? "ServicePilot" : "客服");
+            return <article key={message.id} data-internal={internal} data-historic={historicDraft}><Avatar text={sender} /><div><header><b>{sender}</b>{internal && <span className="sp-message-kind">{historicDraft ? "历史草稿 · 未发送" : "内部备注"}</span>}<time>{dateTime(message.created_at)}</time></header><p>{message.body}</p></div></article>;
           })}
         </div>
-        {draft && <section className="sp-draft"><header><h3><Sparkles size={16} />{draft.kind === "clarification" ? "澄清草稿" : "Agent 回复草稿"}</h3><button type="button" className="sp-button" onClick={() => useDraft(draft)}>审核并编辑 <ArrowRight size={15} /></button></header><p>{draft.body}</p></section>}
+        {draft && <section className="sp-draft"><header><h3><Sparkles size={16} />{draft.kind === "clarification" ? "澄清草稿" : "Agent 回复草稿"}</h3><button type="button" className="sp-button" onClick={() => useDraft(draft)}>审核并编辑 <ArrowRight size={15} /></button></header><DraftText draft={draft} onEvidence={key => { setCitation(key); setTab("evidence"); }} /></section>}
         <form className="sp-form sp-composer" onSubmit={send}>
           <div className="sp-composer-modes"><button type="button" aria-pressed={kind === "reply"} onClick={() => setKind("reply")}><MessageCircle size={15} />正式回复</button><button type="button" aria-pressed={kind === "note"} onClick={() => setKind("note")}><History size={15} />内部备注</button></div>
           <label className="sp-compose-label"><span>{kind === "reply" ? "发送给客户" : "仅工作空间成员可见"}</span><textarea aria-label={kind === "reply" ? "正式回复内容" : "内部备注内容"} value={reply} required rows={4} maxLength={6000} disabled={locked} onChange={event => setTexts(previous => ({ ...previous, [kind]: event.target.value }))} placeholder={kind === "reply" ? "编辑客户可见的回复…" : "补充内部处理说明…"} /></label>
@@ -212,13 +242,22 @@ function TicketWorkspace({ ticket, session, members, reload, setTicket }: { tick
         {run ? <RunDetails key={run.id} run={run} events={events} state={state} onUpdated={item => { setRunId(item.id); current.setData(item); runs.refresh(); }} /> : <Empty text="暂无 Agent 运行" caption="启动后，事件会随着执行过程更新。" />}
       </>}
       {tab === "evidence" && <div className="sp-case-evidence">
-        {!!draft?.evidence?.length && <section className="sp-sheet"><h3><BookOpen size={16} />证据快照</h3>{draft.evidence.map((item,index) => <details className="sp-disclosure" key={item.document_id ?? index}><summary>{item.title ?? `证据 ${index + 1}`}</summary><p>{item.excerpt ?? item.body}</p></details>)}</section>}
-        {history.length ? history.map(item => <div className="sp-sheet" key={item.id}><ApprovalView approval={item} session={session} changed={reload} /></div>) : !draft?.evidence?.length && <Empty text="暂无证据或审批" />}
+        {!!sources.length && <section className="sp-sheet"><h3><BookOpen size={16} />证据快照</h3>{sources.map(source => <div key={source.id} className="sp-evidence-group">
+          <small className="sp-kv">草稿 #{source.id} · {dateTime(source.created_at)}</small>
+          {source.evidence?.map((item,index) => {
+            const key = evidenceKey(source.id, item, index);
+            return <details className="sp-disclosure" id={`sp-evidence-${key}`} data-highlight={citation === key} key={key} open={citation === key || undefined}>
+              <summary>{item.citation && <span className="sp-kv">{item.citation}</span>}{item.title ?? `证据 ${index + 1}`}{item.revision && <span className="sp-kv">v{item.revision}</span>}</summary>
+              {item.section && <small>{item.section}</small>}<p>{item.excerpt ?? item.body}</p>
+            </details>;
+          })}
+        </div>)}</section>}
+        {history.length ? history.map(item => <div className="sp-sheet" key={item.id}><ApprovalView approval={item} session={session} changed={reload} /></div>) : !sources.length && <Empty text="暂无证据或审批" />}
       </div>}
       {tab === "audit" && <div className="sp-audit">{ticket.audit?.length ? ticket.audit.map(item => <details className="sp-disclosure" key={item.id}><summary><span>{item.event}</span><time>{dateTime(item.created_at)}</time></summary>{item.actor && <p>{item.actor}</p>}<Json value={item.details} /></details>) : <Empty text="暂无历史活动" />}</div>}
     </div>
     <footer className="sp-case-foot">
-      <div>{candidate && <button type="button" className="sp-button" onClick={() => setTab("evidence")}><ShieldCheck size={14} />{candidate.status === "pending" ? "查看待审提案" : "查看审批结果"}</button>}
+      <div>{candidate && <button type="button" className="sp-button" onClick={() => setTab("evidence")}><ShieldCheck size={14} />{candidate.status === "pending" ? "查看待审提案" : candidate.status === "draft" ? "核对业务提案" : "查看审批结果"}</button>}
       {!runActive && !locked && ticket.mode !== "manual" && <button type="button" className="sp-button sp-primary" disabled={busy} onClick={() => void start()}><Sparkles size={15} />运行 Agent</button>}
       {runActive && <button type="button" className="sp-button" onClick={() => setTab("execution")}><Clock3 size={15} />查看实时运行</button>}
       {!runActive && !locked && ticket.mode !== "manual" && <button type="button" className="sp-icon-button" aria-label="补充运行指令" onClick={() => setInstructionDialog(true)}><ChevronDown size={16} /></button>}

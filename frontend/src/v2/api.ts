@@ -12,11 +12,11 @@ export type Draft = {
   id: number; body: string; state: string; kind?: string; created_at: string;
   evidence?: Evidence[]; run_id?: number | null;
 };
-export type Evidence = { document_id?: number; title?: string; section?: string; excerpt?: string; body?: string; version?: number };
+export type Evidence = { document_id?: number; title?: string; section?: string; excerpt?: string; body?: string; version?: number; revision?: number; citation?: string; start?: number; end?: number };
 export type Order = { id: number; code: string; amount_cents: number; currency: string; status: string; refunded_cents?: number };
 export type Subscription = { id: number; plan: string; auto_renew: boolean; status?: string; renews_at?: string | null };
 export type Approval = {
-  id: number; ticket_id: number; ticket_code?: string; operation?: string; action?: string; title?: string;
+  id: number; ticket_id: number; ticket_code?: string; ticket?: { code: string; title: string }; operation?: string; action?: string; title?: string;
   risk?: string; risk_level?: string; status: string; reason: string; execution_status?: string;
   requester_id?: number; requested_by_id?: number; requested_by?: number | string; initiated_by_id?: number;
   decided_by?: number | string; decided_at?: string | null; decision_reason?: string; created_at: string;
@@ -25,7 +25,7 @@ export type Approval = {
 };
 export type Ticket = {
   id: number; code: string; title: string; status: string; priority: Priority; customer: Customer;
-  assignee_id: number | null; labels: string[]; mode: string; created_at: string; updated_at: string;
+  assignee_id: number | null; labels: string[]; mode: string; pending_approval: boolean; created_at: string; updated_at: string;
 };
 export type TicketDetail = Ticket & {
   messages: Message[]; drafts: Draft[]; approvals: Approval[]; orders: Order[]; subscription: Subscription | null;
@@ -38,6 +38,7 @@ export type Run = {
   finished_at: string | null; retry_of_id: number | null; result_kind: string | null; output: string | null;
   error_code: string | null; error_message: string | null; draft_id: number | null; proposal_id: number | null;
   input_tokens: number | null; output_tokens: number | null; tool_count: number;
+  usage_complete: boolean | null; estimated_tokens: number; cancel_requested: boolean;
 };
 
 export type RunEvent = { id: number; name: string; data: Record<string, unknown> };
@@ -103,7 +104,7 @@ export function useResource<T>(path: string | null) {
     if (path) setSnapshot({ path, data, version });
   }, [path, version]);
   useEffect(() => {
-    if (!path) return;
+    if (!path) { setSnapshot(null); return; }
     const stop = new AbortController();
     void request<T>(path, { signal: stop.signal }).then(data => {
       if (!stop.signal.aborted) setSnapshot({ path, data, version });

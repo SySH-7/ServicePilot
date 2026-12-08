@@ -111,7 +111,7 @@ export function Customers({ session }: { session: Session }) {
         {data.subscription ? <dl className="sp-key-values"><div><dt>方案</dt><dd>{data.subscription.plan}</dd></div><div><dt>自动续费</dt><dd>{data.subscription.auto_renew ? "开启" : "关闭"}</dd></div><div><dt>续费日</dt><dd>{dateTime(data.subscription.renews_at)}</dd></div></dl> : <p>这个客户还没有订阅。</p>}
       </div>
       <div className="sp-resource-section"><header><h3>订单</h3>{manager && <button className="sp-button" onClick={() => setForm("order")}><FilePlus2 size={14} />登记订单</button>}</header>
-        {data.orders.length ? data.orders.map(item => <div className="sp-row" key={item.id}><span className="sp-kv">{item.code}</span><strong>{money(item.amount_cents,item.currency)}</strong><Status value={item.status} /></div>) : <p>还没有订单。</p>}
+        {data.orders.length ? data.orders.map(item => <div className="sp-row" key={item.id}><span className="sp-kv">{item.code}</span><strong>{money(item.amount_cents,item.currency)}</strong><Status value={item.status === "pending" ? "payment_pending" : item.status === "failed" ? "payment_failed" : item.status} /></div>) : <p>还没有订单。</p>}
       </div>
       <div className="sp-resource-section"><header><h3>退款记录</h3></header>{data.refunds.length ? data.refunds.map(item => <div className="sp-row" key={item.id}><span className="sp-kv">{item.order_code}</span><strong>{money(item.amount_cents,item.currency)}</strong></div>) : <p>还没有退款记录。</p>}</div>
     </div> : detail.busy ? <Loading /> : <Empty text="选择一位客户" />}</section></div>
@@ -148,10 +148,10 @@ export function Operations({ session }: { session: Session }) {
     {values ? <><div className="sp-metrics">
       <a href="#tickets"><span>工单总数</span><b>{count.format(values.tickets)}</b><ArrowRight size={15} /></a>
       <a href="#approvals"><span>待审核</span><b>{count.format(values.pending_approvals)}</b><ShieldCheck size={16} /></a>
-      <div title={values.definitions.overdue}><span>超时工单</span><b>{count.format(values.overdue)}</b><Clock3 size={16} /></div>
+      <div><span title={values.definitions.overdue}>超时工单 · 24 小时</span><b>{count.format(values.overdue)}</b><Clock3 size={16} /></div>
       <div><span>人工接管</span><b>{count.format(values.manual)}</b><UsersRound size={16} /></div>
     </div><div className="sp-ops-grid">
-      <section className="sp-sheet sp-resource-detail"><h2>工单分布</h2><StatusBars entries={values.by_status} /><p className="sp-help">{values.definitions.overdue}</p></section>
+      <section className="sp-sheet sp-resource-detail"><h2>工单分布</h2><StatusBars entries={values.by_status} /></section>
       <section className="sp-sheet sp-resource-detail"><h2>Agent 表现</h2><StatusBars entries={values.runs.by_status} /><dl className="sp-key-values"><div title={values.definitions.success_rate}><dt>完成成功率</dt><dd>{values.runs.success_rate == null ? "—" : `${Math.round(values.runs.success_rate * 100)}%`}</dd></div><div><dt>平均运行用时</dt><dd>{values.runs.average_duration_seconds == null ? "—" : `${values.runs.average_duration_seconds.toFixed(1)} 秒`}</dd></div><div><dt>工具失败</dt><dd>{values.runs.tool_failures}</dd></div><div title={values.definitions.tokens}><dt>输入 / 输出 Token</dt><dd>{values.runs.input_tokens ?? "—"} / {values.runs.output_tokens ?? "—"}</dd></div></dl></section>
       <section className="sp-sheet sp-resource-detail"><h2>业务执行</h2><StatusBars entries={values.operations} /></section>
     </div></> : stats.busy && <Loading />}

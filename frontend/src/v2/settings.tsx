@@ -34,9 +34,12 @@ export function Settings() {
     finally { setWorking(false); }
   }
   return <div className="sp-page">
-    <PanelHead title="AI 模型配置" description="配置提供方、验证连接与 Tool Calling，并决定工作空间使用的模型。" action={source.data?.can_manage && <button className="sp-button sp-primary" type="button" onClick={() => setModel(null)}><Plus size={16} />新增模型</button>} />
+    <PanelHead title="AI 模型配置" description="配置提供方、验证连接与 Tool Calling，并决定工作空间使用的模型。" action={source.data?.can_manage && items.length > 0 && <button className="sp-button sp-primary" type="button" onClick={() => setModel(null)}><Plus size={16} />新增模型</button>} />
     <Alert value={source.error ?? error} />
-    {source.busy && !source.data ? <Loading /> : source.data && !source.data.can_manage ? <div className="sp-sheet"><Empty text="当前身份没有模型管理权限" caption="工作空间可单独授予模型配置与密钥管理权限。" /></div> : <div className="sp-detail-grid">
+    {source.busy && !source.data ? <Loading /> : source.data && !source.data.can_manage ? <div className="sp-sheet"><Empty text="当前身份没有模型管理权限" caption="工作空间可单独授予模型配置与密钥管理权限。" /></div> : source.data && !items.length ? <section className="sp-sheet sp-primary-empty">
+      <Empty text="工作空间目前使用离线规则" caption="配置并启用通过 Tool Calling 验证的模型后，可在工单中使用模型协作。" />
+      <button className="sp-button" type="button" onClick={() => setModel(null)}><Plus size={15} />新增模型</button>
+    </section> : <div className="sp-detail-grid">
       <section className="sp-sheet"><div className="sp-list">{items.length ? items.map(item => <button key={item.id} type="button" data-active={selected?.id === item.id} onClick={() => setSelection(item.id)}><div><small>{item.provider.replaceAll("_"," ")}</small><b>{item.name}</b><em>{item.model}</em></div><Status value={item.enabled ? "active" : "draft"} /></button>) : <Empty text="暂无模型配置" caption="当前运行使用本地离线规则。" />}</div></section>
       <section className="sp-sheet">{selected ? <div className="sp-resource-detail">
         <header><div><small className="sp-kv">PROVIDER / {selected.id}</small><h2>{selected.name}</h2></div><button className="sp-button" type="button" onClick={() => setModel(selected)}>编辑</button></header>
@@ -87,9 +90,9 @@ function ModelEditor({ model, onClose, onSaved }: { model: Model | null; onClose
     <label>API Key<input type="password" name="api_key" autoComplete="off" placeholder={model?.has_key ? "留空时保留已加密密钥" : "可选"} /></label>
     {model?.has_key && <label className="sp-check"><input type="checkbox" name="clear_key" />清除已设置密钥</label>}
     <div className="sp-form-grid"><label>Temperature<input type="number" name="temperature" min="0" max="2" step="0.01" required defaultValue={model?.temperature ?? 0.2} /></label>
-      <label>最大输出 Token<input type="number" name="max_tokens" min="64" max="8192" required defaultValue={model?.max_tokens ?? 1024} /></label>
-      <label>超时（秒）<input type="number" name="timeout_seconds" min="1" max="120" required defaultValue={model?.timeout_seconds ?? 25} /></label>
-      <label>运行 Token 预算<input type="number" name="token_budget" min="256" required defaultValue={model?.token_budget ?? 8192} /></label>
+      <label>最大输出 Token<input type="number" name="max_tokens" min="64" max="4096" required defaultValue={model?.max_tokens ?? 1024} /></label>
+      <label>超时（秒）<input type="number" name="timeout_seconds" min="2" max="45" required defaultValue={model?.timeout_seconds ?? 25} /></label>
+      <label>运行 Token 预算<input type="number" name="token_budget" min="1024" max="64000" required defaultValue={model?.token_budget ?? 8192} /></label>
     </div>
     <label className="sp-check"><input name="fallback_rules" type="checkbox" defaultChecked={model?.fallback_rules ?? true} />模型异常时使用离线规则</label>
     <p className="sp-help"><KeyRound size={14} />密钥提交后由服务端加密保存。</p><Alert value={error} />

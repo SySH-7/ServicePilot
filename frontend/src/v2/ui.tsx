@@ -21,7 +21,7 @@ const statusText: Record<string, string> = {
   cancelled: "已取消", timed_out: "超时", pending: "待审核", approved: "已批准", rejected: "已拒绝",
   stale: "已失效", withdrawn: "已撤回", executed: "已执行", draft: "草稿", maker_review: "待客服核对", published: "已发布",
   high: "高优先", normal: "普通", low: "低优先", paid: "已支付", refunded: "已退款",
-  partially_refunded: "部分退款", active: "有效", rules: "离线规则", model: "模型", manual: "人工接管",
+  partially_refunded: "部分退款", active: "有效", payment_pending: "待支付", payment_failed: "支付失败", rules: "离线规则", model: "模型", manual: "人工接管",
 };
 
 export function statusName(status: string) {

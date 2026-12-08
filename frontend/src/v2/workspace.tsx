@@ -42,7 +42,7 @@ export function Workspace({ route, session, onLogout }: { route: string; session
       </div>
     </aside>
     <div className="sp-desktop">
-      <header className="sp-topbar"><div><span>{session.workspace}</span><ChevronRight size={14} /><b>{nav.label}</b></div><a href="#portal">客户入口 <ArrowUpRight size={13} /></a><Avatar text={session.name} /></header>
+      <header className="sp-topbar"><div><span>{session.workspace}</span><ChevronRight size={14} /><b>{nav.label}</b></div><a href="#portal">客户入口 <ArrowUpRight size={13} /></a><Avatar text={session.name} /><button className="sp-icon-button sp-mobile-logout" type="button" aria-label="退出工作台" onClick={() => void logout()}><LogOut size={16} /></button></header>
       <main id="workspace-content" className="sp-main" tabIndex={-1}>
         <Alert value={error} />
         {nav.href === "tickets" && <Workbench session={session} selection={id} />}
