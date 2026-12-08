@@ -136,7 +136,7 @@ summary::marker { content: ""; }
 .queue-search { display: flex; align-items: center; gap: 7px; padding: 0 7px 0 10px; min-height: 34px; border: 1px solid #e1e8df; border-radius: 7px; color: #657a6a; background: white; cursor: text; }
 .queue-search:focus-within, .composer-field:focus-within { border-color: #7fa68b; box-shadow: 0 0 0 2px #dbe9dd; }
 .queue-search input { min-width: 0; width: 100%; color: var(--ink); border: none; background: transparent; outline: none; font-size: 12px; padding: 7px 0; }
-.queue-search input:focus-visible, .composer textarea:focus-visible { outline: none; }
+.queue-search input:focus-visible, .composer textarea:focus-visible { outline: 2px solid #6a9a7a; outline-offset: -2px; border-radius: 4px; }
 input::placeholder, textarea::placeholder { color: #667d6b; }
 kbd { color: var(--muted); font: 10px var(--mono); white-space: nowrap; }
 .queue-search kbd { padding: 2px 4px; background: #f5f7f3; border-radius: 4px; border: 1px solid var(--line); }
@@ -156,8 +156,6 @@ kbd { color: var(--muted); font: 10px var(--mono); white-space: nowrap; }
 .ticket-row-top .mono { color: #43664e; font-weight: 620; }
 .ticket-row strong, .customer-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticket-row strong { font-size: 13px; line-height: 1.4; font-weight: 650; }
-.queue-footer { border-top: 1px solid var(--line); display: flex; align-items: center; gap: 5px; padding: 10px 15px; color: var(--muted); font-size: 10px; }
-.queue-footer svg { color: #558161; }
 
 .conversation { background: white; }
 .conversation-empty > .panel-state { flex: 1; place-content: center; }
@@ -190,6 +188,7 @@ kbd { color: var(--muted); font: 10px var(--mono); white-space: nowrap; }
 .message-header strong { color: var(--ink); font-size: 12px; font-weight: 670; }
 .message-header time { margin-left: auto; font-size: 10px; }
 .message-tag { display: inline-flex; gap: 5px; align-items: center; color: #52695a; background: #f0f4ee; font-size: 10px; white-space: nowrap; padding: 4px 5px; border-radius: 4px; }
+.message-tag.failed { color: var(--danger); background: #f8eee9; }
 .message-tag.live { color: var(--pine); background: #e8f4e4; }
 .customer-message, .agent-answer p { margin-top: 2px; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .agent-answer { margin-top: 8px; padding: 9px 12px; border-left: 2px solid #a8c8a7; border-radius: 0 6px 6px 0; background: #f3f8f1; color: #2b3d31; }
@@ -309,6 +308,12 @@ details[open] > summary .disclosure { transform: rotate(90deg); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .dialog-note { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .dialog-note svg { color: #5c7a65; }
+.decision-target { display: grid; padding: 5px 9px; background: #f6f9f4; border: 1px solid #e3ebe1; border-radius: 7px; }
+.decision-target div { display: flex; justify-content: space-between; min-height: 29px; align-items: center; gap: 8px; border-bottom: 1px solid #e8eee7; font-size: 12px; }
+.decision-target div:last-child { border-bottom: 0; }
+.decision-target dt { color: var(--muted); }
+.decision-target dd { display: inline-flex; align-items: center; gap: 6px; margin: 0; text-align: right; }
+.decision-target dd strong { color: var(--pine); }
 
 .sign-in { min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; background: white; }
 .sign-art { display: flex; flex-direction: column; justify-content: space-between; position: relative; isolation: isolate; overflow: hidden; min-height: 100%; padding: 42px clamp(25px, 4.4vw, 70px) 52px; background: #18372e; color: #edf5e9; }
@@ -377,7 +382,7 @@ details[open] > summary .disclosure { transform: rotate(90deg); }
   .workbench-header { min-height: 67px; padding: 9px 13px; align-items: center; }
   .workbench-header:not([data-mobile-view="queue"]) { display: none; }
   .workbench-header h2 { font-size: 22px; margin-top: 5px; }
-  .create-top { min-height: 42px; }
+  .create-top { min-height: 44px; }
   .workbench, .workbench.inspector-collapsed { display: flex; }
   .workbench > * { flex: 1; }
   .workbench:not([data-mobile-view="queue"]) .queue,
@@ -388,32 +393,31 @@ details[open] > summary .disclosure { transform: rotate(90deg); }
   .queue, .inspector { border: none; }
   .queue-top { padding: 10px 13px 0; }
   .queue-title { margin-bottom: 7px; }
-  .queue-search { min-height: 42px; }
+  .queue-search { min-height: 44px; }
   .queue-filters { padding-block: 4px; }
-  .queue-filters button { min-height: 40px; }
+  .queue-filters button { min-height: 44px; }
   .queue-list, .thread-scroll { scrollbar-gutter: auto; }
-  .queue-footer { display: none; }
   .thread-heading { padding: 6px 12px; }
   .thread-heading h1 { font-size: 21px; }
   .thread-tabs { padding-inline: 13px; }
-  .thread-tabs button { min-height: 42px; }
+  .thread-tabs button { min-height: 44px; }
   .thread-body { padding-inline: 12px; }
   .settled .message-content { display: flex; flex-direction: column; }
   .settled .agent-answer { order: 1; margin-bottom: 6px; }
   .settled .timeline { order: 2; }
-  .evidence-link { min-height: 32px; }
+  .evidence-link { min-height: 44px; }
   .composer { padding: 7px 10px; }
-  .composer-actions .button { min-height: 39px; }
-  .thread-eyebrow .icon-button, .inspector-heading .icon-button, .approval-actions .button { min-height: 40px; min-width: 40px; }
+  .composer-actions .button { min-height: 44px; }
+  .thread-eyebrow .icon-button, .inspector-heading .icon-button, .approval-actions .button { min-height: 44px; min-width: 44px; }
   .inspector-heading { padding-inline: 14px; }
   .review-section, .aside-section { padding-inline: 14px; }
-  .tool-step summary, .source summary { min-height: 42px; }
+  .tool-step summary, .source summary { min-height: 44px; }
   .sign-in { display: block; }
   .sign-art { display: none; }
   .auth-main { min-height: 100dvh; padding: 26px 16px; }
   .auth-inner > .brand { display: inline-flex; margin-bottom: 24px; }
   .skip-link { left: 9px; }
-  .demo-actions .button { min-height: 43px; }
+  .auth-inner input, .auth-inner form > .button, .demo-actions .button { min-height: 44px; }
 }
 
 @media (max-width: 340px) {

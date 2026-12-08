@@ -27,7 +27,7 @@ export function Inspector({ detail, session, focus, onClose, onDecide }: { detai
 
   return (
     <aside className="inspector" aria-label="工单详情">
-      <div className="inspector-heading"><h2>工单详情</h2><button type="button" className="icon-button" aria-label="收起详情栏" title="收起详情栏" onClick={onClose}><PanelRightClose size={17} /></button></div>
+      <div className="inspector-heading"><h2 id="inspector-heading" tabIndex={-1}>工单详情</h2><button type="button" className="icon-button" aria-label="收起详情栏" title="收起详情栏" onClick={onClose}><PanelRightClose size={17} /></button></div>
       {!detail ? <div className="panel-state">选择工单后查看详情。</div> : (
         <div className="inspector-scroll">
           {approval && (

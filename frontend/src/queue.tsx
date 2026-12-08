@@ -1,4 +1,4 @@
-import { Check, ClipboardList, Plus, Search, X } from "lucide-react";
+import { ClipboardList, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { type Status, type Ticket } from "./api";
 import { Busy, Feedback, relativeDay, stateNames, StatusMark } from "./presentation";
@@ -41,15 +41,15 @@ export function Queue(props: QueueProps) {
     <aside className="queue" aria-label="工单队列">
       <div className="queue-top">
         <div className="queue-title">
-          <h2>工单队列 <span className="count">{props.tickets.length}</span></h2>
+          <h2 id="queue-heading" tabIndex={-1}>工单队列 <span className="count">{props.tickets.length}</span></h2>
           <button type="button" className="icon-button queue-create" onClick={props.onCreate} aria-label="新建工单" title="新建工单"><Plus size={19} /></button>
         </div>
-        <label className="queue-search">
+        <div className="queue-search">
           <Search size={16} />
-          <span className="sr-only">搜索工单</span>
-          <input ref={input} value={props.query} onChange={(event) => props.onQuery(event.target.value)} placeholder="搜索工单或客户" />
+          <label htmlFor="queue-query" className="sr-only">搜索工单</label>
+          <input id="queue-query" ref={input} value={props.query} onChange={(event) => props.onQuery(event.target.value)} placeholder="搜索工单或客户" />
           {props.query ? <button type="button" className="icon-button tiny" aria-label="清除搜索" onClick={() => props.onQuery("")}><X size={14} /></button> : <kbd aria-hidden="true">⌘ K</kbd>}
-        </label>
+        </div>
         <div className="queue-filters" aria-label="按状态筛选">
           {quickFilters.map(({ key, label }) => (
             <button type="button" key={key} className={props.filter === key ? "selected" : ""} aria-pressed={props.filter === key} onClick={() => props.onFilter(key)}>
@@ -71,7 +71,6 @@ export function Queue(props: QueueProps) {
           </button>
         ))}
       </div>
-      <div className="queue-footer"><Check size={13} />按最近更新时间排列</div>
     </aside>
   );
 }

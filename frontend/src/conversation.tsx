@@ -22,7 +22,7 @@ function ToolTimeline({ steps, running = false }: { steps: Step[]; running?: boo
     <div className="timeline">
       <div className="timeline-top">
         <span><ListTree size={16} /> 工具调用</span>
-        {running ? <Busy label="执行中" /> : <span className={failed ? "timeline-error" : "timeline-success"}>{failed ? <CircleAlert size={13} /> : <Check size={13} />}{steps.length} 项调用</span>}
+        {running ? <Busy label="执行中" /> : <span className={failed ? "timeline-error" : "timeline-success"}>{failed ? <CircleAlert size={13} /> : <Check size={13} />}{steps.length} 项调用{failed && ` · ${steps.filter((step) => step.status === "failed").length} 项失败`}</span>}
       </div>
       {steps.map((step) => {
         const Icon = tools[step.tool]?.icon ?? Code2;
@@ -56,7 +56,7 @@ function AgentOutput({ run, body, createdAt, onEvidence }: { run?: Run; body: st
     <article className="message agent-message settled">
       <div className="message-avatar agent-avatar"><Sparkles size={16} /></div>
       <div className="message-content">
-        <div className="message-header"><strong>ServicePilot Agent</strong><span className="message-tag">{run?.mode === "model" ? "模型规划" : "规则规划"}</span><time dateTime={createdAt}>{time(createdAt)}</time></div>
+        <div className="message-header"><strong>ServicePilot Agent</strong><span className="message-tag">{run?.mode === "model" ? "模型规划" : "规则规划"}</span>{run?.status === "failed" && <span className="message-tag failed">执行失败</span>}<time dateTime={createdAt}>{time(createdAt)}</time></div>
         {run && <ToolTimeline steps={run.steps} />}
         <div className="agent-answer"><p>{answer.split(/(\[\d+\])/u).map((part, index) => {
           const source = evidence[Number(part.match(/^\[(\d+)\]$/u)?.[1]) - 1];
@@ -114,7 +114,7 @@ export function Conversation(props: Props) {
 
   function start(event: FormEvent) {
     event.preventDefault();
-    if (!props.draft.trim() || props.running) return;
+    if (props.draft.trim().length < 2 || props.running) return;
     follow.current = true;
     setTab("thread");
     props.onRun(props.draft.trim());
@@ -141,9 +141,9 @@ export function Conversation(props: Props) {
         <div className="thread-eyebrow">
           <button type="button" className="icon-button mobile-back" aria-label="返回工单队列" onClick={props.onQueue}><ArrowLeft size={19} /></button>
           <span className="mono">{detail.code}</span><span className="eyebrow-divider" /><PriorityMark priority={detail.priority} />
-          <button type="button" className="icon-button inspector-toggle" aria-label={props.compact ? "查看工单详情" : props.inspectorOpen ? "收起工单详情" : "展开工单详情"} aria-expanded={props.inspectorOpen && !props.compact} onClick={props.onInspect}><PanelRight size={17} /></button>
+          <button type="button" className="icon-button inspector-toggle" id="inspector-toggle" aria-label={props.compact ? "查看工单详情" : props.inspectorOpen ? "收起工单详情" : "展开工单详情"} aria-expanded={props.inspectorOpen && !props.compact} onClick={props.onInspect}><PanelRight size={17} /></button>
         </div>
-        <h1>{detail.title}</h1>
+        <h1 id="thread-title" tabIndex={-1}>{detail.title}</h1>
         <div className="thread-heading-actions">
           <StatusMark status={detail.status} pill />
           {moveTo.length > 0 && (
@@ -215,7 +215,7 @@ export function Conversation(props: Props) {
               id="agent-request"
               rows={2}
               value={props.draft}
-              maxLength={1200}
+              maxLength={3000}
               disabled={draftDisabled}
               onChange={(event) => props.onDraft(event.target.value)}
               onKeyDown={(event) => {
@@ -225,7 +225,7 @@ export function Conversation(props: Props) {
             />
             <div className="composer-actions">
               <span><Sparkles size={15} />Agent</span>
-              <div><kbd aria-hidden="true">⌘ ↵</kbd><button type="submit" className="button primary" disabled={draftDisabled || !props.draft.trim()}>{props.running ? <Busy label="正在运行" /> : <><Play size={13} />运行 Agent</>}</button></div>
+              <div><kbd aria-hidden="true">⌘ ↵</kbd><button type="submit" className="button primary" disabled={draftDisabled || props.draft.trim().length < 2}>{props.running ? <Busy label="正在运行" /> : <><Play size={13} />运行 Agent</>}</button></div>
             </div>
           </div>
         </form>

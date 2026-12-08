@@ -52,7 +52,7 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
   const [mobileView, setMobileView] = useState<"queue" | "thread" | "context">("queue");
   const [source, setSource] = useState<{ id: number } | null>(null);
   const [creating, setCreating] = useState(false);
-  const [review, setReview] = useState<{ approval: Approval; decision: Decision } | null>(null);
+  const [review, setReview] = useState<{ approval: Approval; decision: Decision; customer: Detail["customer"] } | null>(null);
   const [notice, setNotice] = useState<{ text: string; positive: boolean } | null>(null);
   const [live, setLive] = useState<LiveRun | null>(null);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
@@ -147,6 +147,10 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
     return () => query.removeEventListener("change", changed);
   }, []);
 
+  function focusView(id: string) {
+    requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }));
+  }
+
   function select(id: number) {
     if (activeTicket.current !== id) {
       detailRequest.current?.abort();
@@ -156,6 +160,7 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
       setSource(null);
     }
     setMobileView("thread");
+    if (compact) focusView("thread-title");
   }
 
   function switchArea(next: typeof area, nextFilter: Filter = "all") {
@@ -168,6 +173,13 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
   function showInspector() {
     setInspectorOpen(compact || !inspectorOpen);
     setMobileView("context");
+    if (compact) focusView("inspector-heading");
+  }
+
+  function closeInspector() {
+    setInspectorOpen(false);
+    setMobileView("thread");
+    focusView("inspector-toggle");
   }
 
   function onEvidence(id: number) {
@@ -283,15 +295,15 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: () => 
             </div>
             <div className={`workbench${inspectorOpen ? "" : " inspector-collapsed"}`} data-mobile-view={mobileView}>
               <Queue tickets={tickets} visible={visible} filter={filter} query={query} selected={ticketId} busy={listBusy} error={listError} onRetry={loadTickets} onFilter={setFilter} onQuery={setQuery} onSelect={select} onCreate={() => setCreating(true)} />
-              <Conversation detail={current} busy={detailBusy || listBusy || Boolean(ticketId && !detailError)} error={detailError} refreshing={moving} live={live?.ticketId === ticketId ? live : null} draft={ticketId ? drafts[ticketId] ?? "" : ""} runError={runError?.ticketId === ticketId ? runError?.text ?? "" : ""} running={Boolean(live)} inspectorOpen={inspectorOpen} compact={compact} onDraft={(value) => { if (ticketId) setDrafts({ ...drafts, [ticketId]: value }); }} onRun={(question) => void run(question)} onRetry={() => { if (ticketId) void loadDetail(ticketId); }} onQueue={() => setMobileView("queue")} onInspect={showInspector} onEvidence={onEvidence} onTransition={(status) => void transition(status)} />
-              {inspectorOpen && <Inspector detail={current} session={session} focus={source} onClose={() => { setInspectorOpen(false); setMobileView("thread"); }} onDecide={(approval, decision) => setReview({ approval, decision })} />}
+              <Conversation detail={current} busy={detailBusy || listBusy || Boolean(ticketId && !detailError)} error={detailError} refreshing={moving} live={live?.ticketId === ticketId ? live : null} draft={ticketId ? drafts[ticketId] ?? "" : ""} runError={runError?.ticketId === ticketId ? runError?.text ?? "" : ""} running={Boolean(live)} inspectorOpen={inspectorOpen} compact={compact} onDraft={(value) => { if (ticketId) setDrafts({ ...drafts, [ticketId]: value }); }} onRun={(question) => void run(question)} onRetry={() => { if (ticketId) void loadDetail(ticketId); }} onQueue={() => { setMobileView("queue"); focusView("queue-heading"); }} onInspect={showInspector} onEvidence={onEvidence} onTransition={(status) => void transition(status)} />
+              {inspectorOpen && <Inspector detail={current} session={session} focus={source} onClose={closeInspector} onDecide={(approval, decision) => { if (current) setReview({ approval, decision, customer: current.customer }); }} />}
             </div>
           </>
         ) : <Knowledge />}
       </div>
       {notice && <div className="notice"><Feedback message={notice.text} positive={notice.positive} /></div>}
       {creating && <CreateTicket onClose={() => setCreating(false)} onCreated={(record) => { setCreating(false); setArea("inbox"); setFilter("all"); setQuery(""); select(record.id); setDetail(record); void loadTickets(); setNotice({ text: `已创建 ${record.code}。`, positive: true }); }} />}
-      {review && <DecideApproval approval={review.approval} decision={review.decision} onClose={() => setReview(null)} onDecided={onDecided} />}
+      {review && <DecideApproval approval={review.approval} decision={review.decision} customer={review.customer} onClose={() => setReview(null)} onDecided={onDecided} />}
     </div>
   );
 }
