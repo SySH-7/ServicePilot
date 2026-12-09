@@ -22,8 +22,10 @@ if url.get_backend_name() != "mysql" or not (url.database or "").endswith("_test
 from servicepilot import tickets
 from servicepilot.auth import COOKIE_NAME, hash_password, token_digest
 from servicepilot.db import SessionLocal, utcnow
-from servicepilot.main import app
+from servicepilot.main import make_legacy_test_app
 from servicepilot.models import Approval, AuditEvent, Customer, LoginSession, Run, Staff, Subscription, Workspace
+
+app = make_legacy_test_app()
 
 PASSWORD = "PilotDemo!2026"
 REVIEWER = "reviewer@servicepilot.demo"

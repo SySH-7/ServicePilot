@@ -1,0 +1,112 @@
+INFO  [alembic.runtime.migration] Context impl MySQLImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Context impl MySQLImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+Synthetic ServicePilot V2 demo available.
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- <project>/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <project>
+plugins: anyio-4.16.0
+collecting ... collected 85 items
+
+../tests/test_mysql_workflows.py::test_health_is_backed_by_mysql PASSED  [  1%]
+../tests/test_mysql_workflows.py::test_login_revoke_and_expiry PASSED    [  2%]
+../tests/test_mysql_workflows.py::test_tenant_boundary_includes_customer_selection_and_writes PASSED [  3%]
+../tests/test_mysql_workflows.py::test_sse_and_durable_idempotent_run PASSED [  4%]
+../tests/test_mysql_workflows.py::test_approval_scope_role_and_transition PASSED [  5%]
+../tests/test_mysql_workflows.py::test_rejection_has_no_business_write PASSED [  7%]
+../tests/test_mysql_workflows.py::test_concurrent_retry_updates_subscription_once PASSED [  8%]
+../tests/test_mysql_workflows.py::test_competing_tickets_prevent_stale_business_write PASSED [  9%]
+../tests/test_mysql_workflows.py::test_approval_failure_rolls_back_existing_database_changes PASSED [ 10%]
+../tests/test_mysql_workflows.py::test_input_errors_and_unknown_question_do_not_create_approval PASSED [ 11%]
+../tests/test_mysql_workflows.py::test_informational_question_cannot_propose_pause PASSED [ 12%]
+../tests/test_mysql_workflows.py::test_compatible_model_classifier_and_invalid_output_fallback PASSED [ 14%]
+../tests/test_mysql_workflows.py::test_concurrent_ticket_numbers_are_unique PASSED [ 15%]
+../tests/test_mysql_workflows.py::test_concurrent_run_retry_replays_single_tool_trace PASSED [ 16%]
+../tests/test_mysql_workflows.py::test_read_tool_failure_is_a_durable_handoff PASSED [ 17%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-01] PASSED           [ 18%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-02] PASSED           [ 20%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-03] PASSED           [ 21%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-04] PASSED           [ 22%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-05] PASSED           [ 23%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-06] PASSED           [ 24%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-07] PASSED           [ 25%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-08] PASSED           [ 27%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-09] PASSED           [ 28%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-10] PASSED           [ 29%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-11] PASSED           [ 30%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-12] PASSED           [ 31%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-13] PASSED           [ 32%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-14] PASSED           [ 34%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-15] PASSED           [ 35%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-16] PASSED           [ 36%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-17] PASSED           [ 37%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-18] PASSED           [ 38%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-19] PASSED           [ 40%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-20] PASSED           [ 41%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-21] PASSED           [ 42%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-22] PASSED           [ 43%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-23] PASSED           [ 44%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-24] PASSED           [ 45%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-25] PASSED           [ 47%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-26] PASSED           [ 48%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-27] PASSED           [ 49%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-28] PASSED           [ 50%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-29] PASSED           [ 51%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-30] PASSED           [ 52%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-31] PASSED           [ 54%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-32] PASSED           [ 55%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-33] PASSED           [ 56%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-34] PASSED           [ 57%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-35] PASSED           [ 58%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-36] PASSED           [ 60%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-37] PASSED           [ 61%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-38] PASSED           [ 62%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-39] PASSED           [ 63%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-40] PASSED           [ 64%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-41] PASSED           [ 65%]
+../tests/test_v2_corpus.py::test_language_corpus[SP-42] PASSED           [ 67%]
+../tests/test_v2_lifecycle.py::test_portal_conversation_drafts_reply_and_archive PASSED [ 68%]
+../tests/test_v2_lifecycle.py::test_change_of_mind_stales_pending_proposal_and_old_runtime PASSED [ 69%]
+../tests/test_v2_lifecycle.py::test_maker_checker_refund_partial_and_no_double_execution PASSED [ 70%]
+../tests/test_v2_lifecycle.py::test_competing_refunds_use_locked_order_version PASSED [ 71%]
+../tests/test_v2_lifecycle.py::test_failure_rolls_back_operation_notice_decision_and_audit PASSED [ 72%]
+../tests/test_v2_lifecycle.py::test_tenant_and_customer_cannot_select_another_account_or_order PASSED [ 74%]
+../tests/test_v2_lifecycle.py::test_queries_search_older_than_200_results_and_combined_filters PASSED [ 75%]
+../tests/test_v2_lifecycle.py::test_human_takeover_prevents_stale_draft_after_resume PASSED [ 76%]
+../tests/test_v2_lifecycle.py::test_agent_operation_waits_for_staff_review_before_independent_approval PASSED [ 77%]
+../tests/test_v2_lifecycle.py::test_customer_change_invalidates_unsubmitted_operation_draft PASSED [ 78%]
+../tests/test_v2_resources.py::test_old_mutations_unavailable_and_validation_redacts_secret PASSED [ 80%]
+../tests/test_v2_resources.py::test_knowledge_versions_retrieval_and_isolation PASSED [ 81%]
+../tests/test_v2_resources.py::test_fresh_workspace_business_provisioning_and_account_scope PASSED [ 82%]
+../tests/test_v2_resources.py::test_reserved_manager_identity_requires_deployment_provisioning PASSED [ 83%]
+../tests/test_v2_runtime.py::test_runtime_pinned_destination_policy PASSED [ 84%]
+../tests/test_v2_runtime.py::test_runtime_tool_rejects_external_customer_argument PASSED [ 85%]
+../tests/test_v2_runtime.py::test_runtime_model_manager_and_encrypted_keys PASSED [ 87%]
+../tests/test_v2_runtime.py::test_runtime_live_stream_and_unlocked_model_wait PASSED [ 88%]
+../tests/test_v2_runtime.py::test_runtime_retry_invalid_tool_and_clarification PASSED [ 89%]
+../tests/test_v2_runtime.py::test_runtime_cancel_interrupts_waiting_provider_and_retries PASSED [ 90%]
+../tests/test_v2_runtime.py::test_runtime_change_of_mind_blocks_legacy_inflight_draft PASSED [ 91%]
+../tests/test_v2_runtime.py::test_runtime_rules_duplicate_payment_hits_real_orders_and_handoff PASSED [ 92%]
+../tests/test_v2_runtime.py::test_runtime_provider_timeout_fallback_and_expired_worker_recovery PASSED [ 94%]
+../tests/test_v2_runtime.py::test_runtime_redirect_is_not_followed PASSED [ 95%]
+../tests/test_v2_runtime.py::test_runtime_budget_blocks_provider_run_before_new_network_call PASSED [ 96%]
+../tests/test_v2_runtime.py::test_runtime_refund_tool_reads_two_cumulative_partial_refunds PASSED [ 97%]
+../tests/test_v2_runtime.py::test_runtime_llm_refund_is_reviewable_proposal_and_never_an_execution PASSED [ 98%]
+../tests/test_v2_runtime.py::test_runtime_discards_truncation_and_redacts_streamed_credentials PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  <project>/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 85 passed, 1 warning in 16.19s ========================

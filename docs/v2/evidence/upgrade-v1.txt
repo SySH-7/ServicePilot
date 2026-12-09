@@ -1,0 +1,8 @@
+INFO  [alembic.runtime.migration] Context impl MySQLImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+b2a31099c054 (head)
+tickets 7
+knowledge_articles 5
+knowledge_versions 5
+messages by kind {'customer': 7, 'draft': 2}
+legacy status pending migrated status stale evidence 2 auto_renew True

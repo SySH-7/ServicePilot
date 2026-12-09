@@ -1,39 +1,31 @@
-# ServicePilot
+# ServicePilot V2
 
-面向软件企业客服和主管的用户服务工作台。客服收到咨询后，Agent 查询账户、订单、订阅和知识库。主管可以展开证据、核对变更预览，再决定是否暂停合成订阅的自动续费。
+面向软件服务团队的客服和受控业务处理工作台。客户可发问、补充并确认解决。客服用知识和账户工具起草处理建议、审核后发送，主管独立审批合成退款或订阅续费更改。运行、消息、风险决定及结果均可回查。
 
-单体 API 使用 Python、FastAPI、SQLAlchemy、Alembic 和 MySQL。React 界面通过 SSE 接收执行步骤与答复，并回读已经入库的工单详情。
+## 在本机运行
 
-## 本地演示
-
-需要 Python 3.11–3.14、uv、Node.js 22.13 或更新版本、pnpm 11，以及 MySQL 8.4。如果本机已有官方 macOS MySQL 二进制，可直接启动项目专用实例。
+本机具备 Python 3.11–3.14、uv、Node.js 24、pnpm 11 和 MySQL 8.4 时可启动。使用 macOS 官方 MySQL 二进制的开发机可直接运行：
 
 ```bash
-./scripts/bootstrap.sh --demo
-./scripts/serve.sh
+./scripts/demo-v2.sh
 ```
 
-打开 [工作台](http://127.0.0.1:8123/) 或 [接口文档](http://127.0.0.1:8123/docs)。登录界面有演示账户入口。客服和主管的密码均为 `PilotDemo!2026`。
+打开 [ServicePilot](http://127.0.0.1:8130/) 或 [OpenAPI](http://127.0.0.1:8130/docs)。以上命令使用单独的项目演示库。账号均为合成数据，密码为 `PilotDemo!2026`。
 
-| 身份 | 邮箱 | 权限 |
-| --- | --- | --- |
-| 客服 | `agent@servicepilot.demo` | 查工单、录入问题、执行只读查询、流转工单 |
-| 主管 | `reviewer@servicepilot.demo` | 客服权限与审批决策 |
-
-首次验收从待审批工单开始，展开 Agent 工具详情和引用，对比续费变更前后。随后新建工单提交新的咨询，观察运行过程和刷新后的会话。演示种子可以重复导入，避免覆盖已有工单的审批结果。
-
-自备 MySQL 的配置、开发服务和部署边界见[运行与部署](docs/deployment.md)。
-
-## 文档
-
-| 交付 | 位置 |
+| 角色 | 演示账号 |
 | --- | --- |
-| 课程需求与范围 | [SPEC](SPEC.md) · [协作约定](AGENTS.md) |
-| 架构、ER 与业务流程 | [架构与数据模型](docs/architecture.md) |
-| HTTP 与 SSE | [接口文档](docs/api.md) |
-| 测试与证据 | [验收报告](docs/verification.md) · [过程记录](docs/process/engineering.md) · [工具与配置](docs/process/tooling.md) |
-| 开源与产品取舍 | [源码调研与复用边界](docs/research.md) · [第三方说明](THIRD_PARTY_NOTICES.md) |
-| 课程答辩 | [答辩演示文稿](docs/defense/ServicePilot-答辩.pptx) · [讲稿与演示提纲](docs/defense.md) |
-| 求职与学习 | [简历、学习路线和技术面试](docs/career.md) |
+| 客户 | `lin.yao@customer.demo`，工作区 `beichen` |
+| 客服 | `agent@servicepilot.demo` |
+| 主管与示例模型管理 | `reviewer@servicepilot.demo` |
 
-默认模式离线运行。所有客户、文档、订单与订阅均是合成样本。演示实例绑定本机地址。
+从客户门户发起咨询，在客服队列找到该工单。若当前没有激活模型，工作台会标注规则模式。可从知识库发布政策，或者由授权主管向模型设置接入受信任的兼容服务。配置模型须有对应服务的使用授权。
+
+## 项目文档
+
+- [V2 需求与验收](SPEC.md) · [架构、ER 图和流程](ARCHITECTURE.md) · [路线图](ROADMAP.md)
+- [本地、Docker、升级与备份](docs/v2/deployment.md) · [接口与安全边界](docs/v2/api.md)
+- [验收记录、截图与保留缺口](docs/v2/verification.md) · [真实 V1 缺陷记录](docs/v2/evidence/v1-baseline.txt)
+- [开源源码调研](docs/v2/research.md) · [三套界面探索](docs/v2/design.md) · [V2 过程](docs/process/v2.md)
+- [实际代码学习、简历与技术追问](docs/v2/career.md)
+
+V1 源码由 Git 提交 `22b96c8` 保留，历史课程答辩稿仍在 [docs/defense](docs/defense/)。

@@ -1,0 +1,10 @@
+01 duplicate-charge sorting: tools=['search_knowledge', 'get_account'], ticket=open, answer=先核对最近一笔订单的编号、状态和币种。重复扣款、退款或订单状态不一致时，由人工继续核查。 [1]
+02 natural request '把自动续费关掉': proposals=0
+02 natural request '我不想再续费了': proposals=0
+03 maker-checker: decision HTTP 200
+04 close without reply: HTTP 200
+05 changed mind: ticket=pending_approval, approval=pending, customer route HTTP 404
+06 context follow-up: tools=['search_knowledge', 'get_account'], evidence=0
+07/08 model blocked: persisted runs=0, response ready=False, MySQL lock test=3572
+09 unsupported page/search: HTTP 200, records=200
+10 KB writes HTTP 405, operation constraint=["action = 'pause_renewal'"]

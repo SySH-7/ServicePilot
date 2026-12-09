@@ -1,0 +1,37 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set a separate root password}
+      MYSQL_DATABASE: servicepilot
+      MYSQL_USER: pilot
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set the app database password}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  service:
+    build: .
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set the database URL}
+      PILOT_INSTALL_DEMO: ${PILOT_INSTALL_DEMO:-0}
+      PILOT_SECURE_COOKIE: ${PILOT_SECURE_COOKIE:-0}
+      PILOT_MODEL_ADMIN_EMAILS: ${PILOT_MODEL_ADMIN_EMAILS:-}
+      PILOT_MODEL_MASTER_KEY: ${PILOT_MODEL_MASTER_KEY:-}
+      PILOT_LOCAL_MODEL_BASE_URLS: ${PILOT_LOCAL_MODEL_BASE_URLS:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SERVICEPILOT_PORT:-8130}:8130"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8130/api/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+volumes:
+  mysql:

@@ -60,7 +60,7 @@ def create_ticket(db: Session, actor: Staff, data: TicketInput) -> dict:
     workspace.next_ticket_number += 1
     db.add(ticket)
     db.flush()
-    db.add(Message(ticket_id=ticket.id, role="customer", body=data.body))
+    db.add(Message(ticket_id=ticket.id, role="customer", kind="customer", body=data.body))
     record_audit(db, ticket, actor, "ticket.created", {"status": ticket.status, "priority": ticket.priority})
     result = ticket_detail(db, ticket)
     db.commit()
@@ -120,7 +120,7 @@ def execute_run(
     )
     if include_operator:
         db.add(Message(ticket_id=ticket.id, run_id=run.id, role="operator", body=question, created_at=started))
-    db.add(Message(ticket_id=ticket.id, run_id=run.id, role="assistant", body=result.answer))
+    db.add(Message(ticket_id=ticket.id, run_id=run.id, role="assistant", kind="draft", body=result.answer))
     record_audit(db, ticket, actor, f"run.{result.status}", {"run_id": run.id, "mode": result.mode})
     initial = ticket.status
     if result.request_pause and result.subscription is not None:

@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from servicepilot import models
+from servicepilot import knowledge, models, runtime_models, workspace_api
 from servicepilot.db import DATABASE_URL
 
 
