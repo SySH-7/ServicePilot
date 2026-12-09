@@ -53,21 +53,7 @@ button{background:none}
 .sp-form textarea{resize:vertical}
 .sp-form footer{display:flex;justify-content:flex-end;gap:7px;margin-top:2px}
 .sp-json{background:var(--canvas);border:1px solid var(--line);border-radius:7px;font:11px/1.65 var(--mono);margin:0;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:385px;overflow:auto}
-.sp-sign{display:grid;grid-template-columns:minmax(360px,1.2fr) minmax(375px,1fr);min-height:100dvh;background:var(--paper)}
-.sp-sign-figure{padding:clamp(25px,4vw,58px);display:grid;align-content:space-between;gap:48px;position:relative;overflow:hidden;background:#1b1d2d;color:#f4f4ff}
-.sp-sign-figure h2{font-size:clamp(32px,5vw,64px);line-height:1.12;letter-spacing:-.075em;margin:0 0 15px;max-width:10em}
-.sp-sign-figure p{color:#b8bdd6;max-width:30em;font-size:15px}
-.sp-sign-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,480px);margin:20px 0 6px;border:1px solid #373b55;border-radius:10px;overflow:hidden}
-.sp-sign-path>div{display:grid;gap:7px;align-content:center;padding:12px;color:#c2c5ed;font-size:11px;border-right:1px solid #373b55;background:#24263b}
-.sp-sign-path>div:last-child{border:0}
-.sp-sign-path svg{color:#a9a7ff}
-.sp-sign-form{display:grid;place-items:center;padding:28px}
-.sp-sign-form>div{width:min(100%,390px)}
-.sp-sign-form .sp-form{margin:18px 0 12px}
-.sp-sign-form .sp-form button{justify-self:start}
-.sp-login-links{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.sp-login-links>a{font-size:13px;font-weight:630}
 .sp-skip{position:fixed;z-index:30;left:12px;top:9px;transform:translateY(-180%);background:white;padding:8px 12px;border-radius:5px}
 .sp-skip:focus{transform:none}
-@media(max-width:730px){.sp-sign{grid-template-columns:1fr}.sp-sign-figure{padding:18px;gap:10px}.sp-sign-figure h2{font-size:27px;margin-top:4px}.sp-sign-figure p{font-size:12px}.sp-sign-path{display:none}.sp-sign-form{padding:22px 17px}.sp-button,.sp-icon-button,.sp-field,.sp-form :is(input:not([type=checkbox]),select,textarea){min-height:41px}.sp-icon-button{width:41px}}
+@media(max-width:730px){.sp-button,.sp-icon-button,.sp-field,.sp-form :is(input:not([type=checkbox]),select,textarea){min-height:41px}.sp-icon-button{width:41px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
