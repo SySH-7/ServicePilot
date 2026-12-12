@@ -25,7 +25,5 @@
 - [V2 需求与验收](SPEC.md) · [架构、ER 图和流程](ARCHITECTURE.md) · [路线图](ROADMAP.md)
 - [本地、Docker、升级与备份](docs/v2/deployment.md) · [接口与安全边界](docs/v2/api.md)
 - [验收记录、截图与保留缺口](docs/v2/verification.md) · [真实 V1 缺陷记录](docs/v2/evidence/v1-baseline.txt)
-- [开源源码调研](docs/v2/research.md) · [三套界面探索](docs/v2/design.md) · [V2 过程](docs/process/v2.md)
-- [实际代码学习、简历与技术追问](docs/v2/career.md)
+- [开源源码调研](docs/v2/research.md) · [三套界面探索](docs/v2/design.md)
 
-V1 源码由 Git 提交 `22b96c8` 保留，历史课程答辩稿仍在 [docs/defense](docs/defense/)。

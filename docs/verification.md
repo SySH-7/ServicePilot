@@ -34,7 +34,7 @@ Chrome 通过真实 HTTP 完成了新建工单 SP-1007、接收并核对 SSE、�
 
 [初版桌面](evidence/01-round1-workbench.png) · [第一轮改进后的手机会话](evidence/02-round2-mobile.png) · [终版桌面](evidence/03-workbench.png) · [已执行及审计](evidence/04-approved.png) · [终版确认框](evidence/05-approval-dialog.png) · [展开工具](evidence/07-tool-details.png) · [终版手机审批](evidence/09-mobile-approval.png)
 
-320、390、768、1024、1440 五种宽度渲染均无横向溢出。在 1024×768 三栏同时显示时，可在会话区滚动看到完整答复。独立评审另查验审批确认焦点、移动详情、浏览器页面异常和可引用证据。[独立评审记录](process/independent-ui.md)
+320、390、768、1024、1440 五种宽度渲染均无横向溢出。在 1024×768 三栏同时显示时，可在会话区滚动看到完整答复。独立评审另查验审批确认焦点、移动详情、浏览器页面异常和可引用证据。见界面验收截图。
 
 ### 复跑
 
